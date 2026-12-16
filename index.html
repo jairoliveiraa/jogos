@@ -75,6 +75,10 @@ if (window.LEITOR) document.documentElement.classList.add('leitor');
   .sec-head h2{font-family:'Chakra Petch';font-weight:600;font-size:clamp(18px,2.6vw,23px);letter-spacing:-.01em}
   .sec-head .idx{font-family:'Space Mono';color:var(--amber);font-size:13px;letter-spacing:.1em}
   .sec-head .rule{flex:1;height:1px;background:var(--line)}
+  .sec-head .dica-lista{font-size:13px;font-weight:600;color:var(--amber);white-space:nowrap;align-self:center;background:rgba(255,162,58,.12);border:1px solid rgba(255,162,58,.45);border-radius:20px;padding:4px 12px}
+  .sec-head .dica-lista::before{content:"👆 "}
+  .sec-head:has(.dica-lista){flex-wrap:wrap}
+  @media (max-width:720px){.sec-head .dica-lista{order:9;margin-top:-4px;white-space:normal}}
   @media (max-width:720px){
     .tbl-wrap{overflow:visible}
     .tbl-wrap table{min-width:0}
@@ -465,7 +469,7 @@ if (window.LEITOR) document.documentElement.classList.add('leitor');
 
   <!-- TABLE -->
   <section>
-    <div class="sec-head"><span class="idx">04</span><h2>A lista completa</h2><span class="rule"></span>
+    <div class="sec-head"><span class="idx">04</span><h2>A lista completa</h2><span class="dica-lista">Clique no jogo para obter mais detalhes</span><span class="rule"></span>
       <select id="ordem" class="ordem" aria-label="Ordenar lista">
         <option value="novo">Mais novo → mais antigo</option>
         <option value="antigo">Mais antigo → mais novo</option>
@@ -484,6 +488,7 @@ if (window.LEITOR) document.documentElement.classList.add('leitor');
         <th>Data</th><th>Jogo</th><th>Plataforma</th><th class="r">Horas</th><th class="r">Nota</th><th class="r">Ações</th>
       </tr></thead><tbody id="tbody"></tbody></table>
     </div>
+    <button class="btn ghost" id="listaMais" style="width:100%;margin-top:12px" hidden></button>
     <div class="note-box" id="noteBox"></div>
     <div class="share-base">
       <span class="sb-t">Mostrar a tabela pra alguém <small>(a pessoa só consegue ver, não edita nada)</small></span>
@@ -520,6 +525,8 @@ if (window.LEITOR) document.documentElement.classList.add('leitor');
     // platinas da Steam que não estão na tabela: aparecem SÓ na vitrine
     const ex = docs.find(x => x.id === 'platinas_extras');
     try { window.PLAT_EXTRAS = ex ? JSON.parse(ex.data.value) : []; } catch (e) { window.PLAT_EXTRAS = []; }
+    const ss = docs.find(x => x.id === 'sessoes_pc'), sr = docs.find(x => x.id === 'sessoes_resumo');
+    try { if (ss) window.SESSOES = JSON.parse(ss.data.value); if (sr) window.SESSOES_RESUMO = JSON.parse(sr.data.value); } catch (e) {}
     const cp = docs.find(x => x.id === 'capas');
     if (cp) { try { window.CAPAS = JSON.parse(cp.data.value); } catch (e) {} }
     const d = docs.find(x => x.id === k);
@@ -1144,7 +1151,7 @@ html.leitor .leitor-tag{margin-bottom:0}</style>
       const { url } = await (await fetch('/api/jogos/link', { cache: 'no-store' })).json();
       if (!url) { alert('O link público não está no ar agora (o servidor pode ter acabado de reiniciar). Tente de novo em 1 minuto.'); return; }
       if (navigator.share) { try { await navigator.share({ title: 'Meus Jogos', text: 'Minha lista de jogos zerados', url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
-      if (copiar(url)) alert('Link copiado!\n\n' + url + '\n\nQuem abrir só consegue VER a tabela — não edita nada.\nObs.: se o servidor reiniciar, o link muda e é só compartilhar de novo.');
+      if (copiar(url)) alert('Link copiado!\n\n' + url + '\n\nQuem abrir só consegue VER a tabela — não edita nada.\nO link é fixo: continua abrindo mesmo com o servidor desligado.');
       else prompt('Copie o link (só leitura):', url);
     } catch (e) { alert('Não consegui falar com o servidor de casa.'); }
     finally { b.disabled = false; }
@@ -1200,6 +1207,138 @@ html.leitor .leitor-tag{margin-bottom:0}</style>
       if (/ServidorCasaApp/.test(navigator.userAgent)) location.href = z; else window.open(z, '_blank');
     } catch (e) { alert('Não consegui falar com o servidor de casa.'); }
   };
+})();
+</script>
+<style>
+  html:not(.leitor) .topo-share{display:none!important}
+  .ir-topo{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:40;
+    width:48px;height:48px;border-radius:50%;border:1px solid var(--line2);background:rgba(40,40,40,.92);color:var(--amber);
+    font-size:22px;line-height:1;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.45);backdrop-filter:blur(6px);
+    opacity:0;transform:translateY(12px) scale(.9);pointer-events:none;transition:opacity .2s,transform .2s}
+  .ir-topo.on{opacity:1;transform:none;pointer-events:auto}
+  .ir-topo:hover{border-color:var(--amber)}
+</style>
+<button class="ir-topo" id="irTopo" aria-label="Voltar ao topo" title="Voltar ao topo">↑</button>
+<script id="ir-topo">
+(() => {
+  const b = document.getElementById('irTopo');
+  const ver = () => b.classList.toggle('on', scrollY > 600);
+  addEventListener('scroll', ver, { passive: true }); ver();
+  b.onclick = () => { b.blur(); scrollTo({ top: 0, behavior: 'smooth' }); };
+})();
+</script>
+<style>
+  #tbody:not(.aberta):not(.buscando) tr.extra{display:none!important}
+  #listaMais[hidden]{display:none!important}
+</style>
+<script id="lista-mais">
+(() => {
+  const t = document.getElementById('tbody'), b = document.getElementById('listaMais'), q = document.getElementById('busca');
+  const rot = () => {
+    const linhas = [...t.querySelectorAll('tr:not(.det)')]; linhas.forEach((r, i) => r.classList.toggle('extra', i >= 10));
+    const n = linhas.length, ab = t.classList.contains('aberta'), busca = !!q.value.trim();
+    t.classList.toggle('buscando', busca);
+    b.hidden = busca || n <= 10;
+    b.textContent = ab ? 'Mostrar menos ▲' : `Ver todos os ${n - 10} jogos restantes ▼`;
+  };
+  b.onclick = () => { const ab = t.classList.toggle('aberta'); rot();
+    if (!ab) document.querySelector('.busca').scrollIntoView({ block: 'start' }); };
+  new MutationObserver(rot).observe(t, { childList: true }); q.addEventListener('input', rot); rot();
+})();
+</script>
+<style>
+  #tbody tr:not(.det){cursor:pointer}
+  #tbody tr.det-on{background:rgba(255,162,58,.06)}
+  #tbody tr.det td{padding:0 12px 14px!important;border-bottom:1px solid var(--line);white-space:normal!important;text-align:left!important;font-family:inherit!important}
+  .detbox{max-width:100%;min-width:0;box-sizing:border-box;background:var(--surface2);border:1px solid var(--line2);border-radius:14px;padding:14px 14px 12px;animation:detIn .18s ease-out;cursor:default}
+  @keyframes detIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+  .detbox h4{font-family:'Chakra Petch';font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);margin:2px 0 8px}
+  .detbox h4:not(:first-child){margin-top:14px}
+  .detgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .detgrid .it{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0}
+  .detgrid .it b{display:block;font-family:'Space Mono';font-size:14px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .detgrid .it span{display:block;font-size:11px;color:var(--dim);margin-top:2px}
+  .detgrid .it.larga{grid-column:span 2}
+  .detgrid .it.rara{grid-column:1/-1;display:flex;gap:12px;align-items:center;padding:10px}
+  .detgrid .it.rara img{width:56px;height:56px;border-radius:6px;flex:0 0 56px;box-shadow:0 0 0 1px rgba(255,255,255,.12),0 4px 10px rgba(0,0,0,.4)}
+  .detgrid .it.rara .rtx{min-width:0}
+  .detgrid .it.rara b{font-family:inherit;font-size:14px;white-space:normal}
+  .detgrid .it.rara em{display:block;font-style:normal;font-weight:600;color:var(--amber);font-size:13px;margin-top:2px}
+  .detgrid .it.rara small{display:block;color:var(--text);opacity:.8;font-size:12px;margin-top:1px}
+  .detgrid .it.rara span{margin-top:4px}
+  .detbar{height:6px;border-radius:4px;background:rgba(255,255,255,.07);overflow:hidden;margin-top:6px}
+  .detbar i{display:block;height:100%;background:linear-gradient(90deg,var(--amber-deep),var(--amber))}
+  .detnota{font-size:12px;color:var(--dim2);margin-top:10px}
+  @media (max-width:720px){.detgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .tbl-wrap table{table-layout:fixed;width:100%}
+    .tbl-wrap tbody tr.det{display:block!important;padding:0 10px 12px!important}
+    .tbl-wrap tbody tr.det td{display:block!important;padding:0!important;border:0!important}
+    .tbl-wrap tbody td[colspan]::before{content:none!important}}
+</style>
+<script id="detalhes">
+(() => {
+  const tb = document.getElementById('tbody');
+  const PUB = location.hostname.endsWith('github.io');
+  let cacheDet = null;
+  const dia = ts => ts ? new Date(ts * 1000).toLocaleDateString('pt-BR') : '—';
+  const hm = m => m == null ? '—' : `${Math.floor(m / 60)}h ${String(Math.round(m % 60)).padStart(2, '0')}min`;
+  const it = (v, l, cls = '') => `<div class="it ${cls}"><b title="${String(v).replace(/"/g, '')}">${v}</b><span>${l}</span></div>`;
+  const resumo = () => {
+    if (window.SESSOES_RESUMO) return window.SESSOES_RESUMO;
+    const r = {};
+    (window.SESSOES || []).forEach(([a, i, f]) => { const k = String(a), d = (f - i) / 60, x = r[k] || (r[k] = { n: 0, ini: i, fim: f, tot: 0, max: 0 });
+      x.n++; x.tot += d; x.max = Math.max(x.max, d); x.ini = Math.min(x.ini, i); x.fim = Math.max(x.fim, f); });
+    return r;
+  };
+  async function steam(appid) {
+    if (PUB) { if (!cacheDet) { try { cacheDet = (await (await fetch('./detalhes.json?t=' + Date.now())).json()).detalhes || {}; } catch (e) { cacheDet = {}; } } return cacheDet[appid]; }
+    try { return ((await (await fetch('/api/jogos/detalhes?ids=' + appid, { cache: 'no-store' })).json()).detalhes || {})[appid]; } catch (e) { return null; }
+  }
+  async function montar(g, box) {
+    const ap = /^\d+$/.test(String(g.img || '')) ? String(g.img) : null;
+    if (!ap) { box.innerHTML = '<p class="detnota" style="margin:0">Jogo fora da Steam: não tem detalhes além dos da lista.</p>'; return; }
+    box.innerHTML = '<p class="detnota" style="margin:0">Buscando os dados da Steam…</p>';
+    const s = await steam(ap), r = resumo()[ap];
+    let h = '';
+    if (s && s.tem) {
+      const c = s.conq || {}, fim = new Date(g.date + 'T12:00') / 1000;
+      const dias = c.primeira ? Math.round((fim - c.primeira) / 86400) : null;
+      h += '<h4>Na Steam</h4><div class="detgrid">';
+      // 1ª linha: do começo até zerar | média por semana
+      h += it(dias == null || dias < 0 ? '—' : dias === 0 ? 'no mesmo dia' : `${dias} dias`, 'do começo até zerar');
+      h += it(dias > 6 && g.min ? hm(g.min / (dias / 7)) : '—', 'média por semana até zerar');
+      // 2ª linha: primeira sessão | última sessão
+      h += it(dia(c.primeira), 'primeira sessão') + it(dia(s.ultima_vez), 'última sessão');
+      // 3ª linha: conquistas | depois de zerar (ou conquistas por hora)
+      if (c.total) {
+        const pct = Math.round(c.tem / c.total * 100);
+        h += `<div class="it"><b>${c.tem}/${c.total} · ${pct}%</b><span>conquistas</span><div class="detbar"><i style="width:${pct}%"></i></div></div>`;
+      } else h += it('—', 'sem conquistas');
+      const depois = s.min - (g.min || 0);
+      if (g.min && depois >= 60) h += it(hm(depois), 'jogou depois de zerar');
+      else if (c.tem && s.min >= 60) h += it(String((c.tem / (s.min / 60)).toFixed(1)).replace('.', ','), 'conquistas por hora');
+      else h += it(s.min_deck ? `${Math.round(s.min_deck / s.min * 100)}%` : '0%', 'do tempo no Steam Deck');
+      // base: conquista mais rara
+      if (c.rara) { const ra = c.rara, esc = x => String(x || '').replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
+        h += `<div class="it rara">${ra.icone ? `<img src="${esc(ra.icone)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}<div class="rtx"><b>Conquista mais rara</b>`
+          + `<em>${esc(ra.nome)}</em>${ra.desc ? `<small>${esc(ra.desc)}</small>` : ''}`
+          + `<span>${String(ra.pct).replace('.', ',')}% dos jogadores conseguiram essa conquista${ra.quando ? ' · alcançada em ' + dia(ra.quando) : ''}</span></div></div>`; }
+      h += '</div>';
+    } else { h += '<p class="detnota" style="margin:0">' + (s ? 'Esse jogo não está na sua biblioteca da Steam.' : 'Não consegui buscar os dados da Steam agora.') + '</p>'; }
+    if (r) h += `<h4>Sessões no PC</h4><div class="detgrid">${it(r.n + (r.n === 1 ? ' vez' : ' vezes'), 'iniciado')}${it(hm(r.tot / r.n), 'média por sessão')}${it(hm(r.max), 'sessão mais longa')}</div>`;
+    box.innerHTML = h;
+  }
+  tb.addEventListener('click', e => {
+    if (e.target.closest('.act, button, a, .detbox')) return;
+    const tr = e.target.closest('tr'); if (!tr || tr.classList.contains('det')) return;
+    const bt = tr.querySelector('[data-edit]'); if (!bt) return;
+    const aberto = tr.classList.contains('det-on');
+    tb.querySelectorAll('tr.det').forEach(x => x.remove()); tb.querySelectorAll('tr.det-on').forEach(x => x.classList.remove('det-on'));
+    if (aberto) return;
+    const g = games.find(x => x.id === bt.dataset.edit); if (!g) return;
+    const d = document.createElement('tr'); d.className = 'det'; d.innerHTML = '<td colspan="6"><div class="detbox"></div></td>';
+    tr.after(d); tr.classList.add('det-on'); montar(g, d.querySelector('.detbox'));
+  });
 })();
 </script>
 <style>
