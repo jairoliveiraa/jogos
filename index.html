@@ -18,6 +18,17 @@ if (window.LEITOR) document.documentElement.classList.add('leitor');
 <style>:root{color-scheme:dark only}@media (prefers-color-scheme:dark){:root{color-scheme:dark only}}@media (prefers-color-scheme:light){:root{color-scheme:dark only}}</style>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#171d25">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Meus Jogos">
+<meta property="og:title" content="Jair de Oliveira · Database de jogos zerados">
+<meta property="og:description" content="112 jogos zerados · 36 platinas · 3.320 horas jogadas">
+<meta name="description" content="112 jogos zerados · 36 platinas · 3.320 horas jogadas">
+<meta property="og:url" content="https://jairoliveiraa.github.io/jogos/">
+<meta property="og:image" content="https://jairoliveiraa.github.io/jogos/previa.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="noindex,nofollow">
 <title>Meus Jogos · Diário</title>
 <style>
@@ -1203,7 +1214,7 @@ html.leitor .leitor-tag{margin-bottom:0}</style>
   };
   document.getElementById('sbZap').onclick = async () => {
     try { const u = await link(); if (!u) return semLink();
-      const z = 'https://wa.me/?text=' + encodeURIComponent('Olha a minha lista de jogos zerados 🎮 ' + u);
+      const z = 'https://wa.me/?text=' + encodeURIComponent('*Database de jogos zerados* 🎮\n' + u);
       if (/ServidorCasaApp/.test(navigator.userAgent)) location.href = z; else window.open(z, '_blank');
     } catch (e) { alert('Não consegui falar com o servidor de casa.'); }
   };
