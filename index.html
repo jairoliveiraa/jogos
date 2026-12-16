@@ -10,16 +10,14 @@ if (window.LEITOR) document.documentElement.classList.add('leitor');
   html.leitor #secForm, html.leitor .act, html.leitor thead th:last-child, html.leitor tbody td:last-child:not([colspan]),
   html.leitor #btnSteam, html.leitor #btnCrit, html.leitor #btnShare, html.leitor .sync-ov{display:none!important}
   .leitor-tag{display:none}
-  html.leitor .leitor-tag{display:inline-block;font-family:'Chakra Petch';font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);border:1px solid var(--line2);border-radius:20px;padding:5px 12px;margin-bottom:12px}
+  html.leitor .leitor-tag{display:inline-block;font-family:var(--sf);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);border:1px solid var(--line2);border-radius:20px;padding:5px 12px;margin-bottom:12px}
 </style>
 <meta name="darkreader-lock">
 <meta name="color-scheme" content="dark">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#171d25">
 <meta name="robots" content="noindex,nofollow">
 <title>Meus Jogos · Diário</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
   :root{
     --bg:#1e1e1e; --bg2:#161616; --surface:#282828; --surface2:#333333;
@@ -32,11 +30,11 @@ if (window.LEITOR) document.documentElement.classList.add('leitor');
   }
   *{box-sizing:border-box;margin:0;padding:0}
   html{scroll-behavior:smooth}
-  body{font-family:'Inter',system-ui,sans-serif;color:var(--text);
+  body{font-family:var(--sf);color:var(--text);
     background:linear-gradient(180deg,#222 0%,#1b1b1b 55%,#151515 100%) fixed;
     line-height:1.5;-webkit-font-smoothing:antialiased;padding:clamp(16px,4vw,44px)}
   .wrap{max-width:1120px;margin:0 auto}
-  .mono{font-family:'Space Mono',monospace}
+  .mono{font-family:var(--sf)}
 
   .hero{position:relative;padding:clamp(24px,4vw,44px);border-radius:calc(var(--r) + 8px);
     background:linear-gradient(150deg,var(--surface),var(--bg2));border:1px solid var(--line);overflow:hidden}
@@ -48,14 +46,14 @@ if (window.LEITOR) document.documentElement.classList.add('leitor');
   .hero{padding:clamp(16px,2.4vw,24px) clamp(18px,3vw,30px)}
   h1.title{font-size:clamp(28px,5vw,44px)!important;margin:.12em 0 0!important}
   .hero-sub{display:none}
-  .eyebrow{font-family:'Chakra Petch';letter-spacing:.28em;text-transform:uppercase;font-size:12px;color:var(--amber);font-weight:600;display:flex;align-items:center;gap:10px}
+  .eyebrow{font-family:var(--sf);letter-spacing:.28em;text-transform:uppercase;font-size:12px;color:var(--amber);font-weight:600;display:flex;align-items:center;gap:10px}
   .eyebrow::before{content:"";width:26px;height:2px;background:var(--amber);display:inline-block}
-  h1.title{font-family:'Chakra Petch';font-weight:700;line-height:.92;font-size:clamp(40px,9vw,92px);
+  h1.title{font-family:var(--sf);font-weight:700;line-height:.92;font-size:clamp(40px,9vw,92px);
     letter-spacing:-.02em;margin:.14em 0 .05em;background:linear-gradient(180deg,#fff,#cfcfcf);-webkit-background-clip:text;background-clip:text;color:transparent}
   .hero-sub{font-size:clamp(15px,2.4vw,19px);color:var(--dim);max-width:46ch}
   .hero-sub b{color:var(--text);font-weight:600}
   .hero-badge{position:absolute;top:clamp(20px,3vw,32px);right:clamp(20px,3vw,32px);text-align:right;z-index:1}
-  .hero-badge .n{font-family:'Chakra Petch';font-weight:700;font-size:clamp(28px,6vw,52px);color:var(--amber);line-height:1}
+  .hero-badge .n{font-family:var(--sf);font-weight:700;font-size:clamp(28px,6vw,52px);color:var(--amber);line-height:1}
   .hero-badge .l{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim2)}
 
   .kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-top:0}
@@ -65,17 +63,17 @@ if (window.LEITOR) document.documentElement.classList.add('leitor');
   .kpi::after{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--amber)}
   .kpi.t::after{background:var(--teal)} .kpi.l::after{background:var(--lilac)}
   .kpi.p::after{background:linear-gradient(var(--plat-a),var(--plat-c))}
-  .kpi .v{font-family:'Chakra Petch';font-weight:700;font-size:clamp(22px,3.2vw,32px);line-height:1;letter-spacing:-.01em}
+  .kpi .v{font-family:var(--sf);font-weight:700;font-size:clamp(22px,3.2vw,32px);line-height:1;letter-spacing:-.01em}
   .kpi .v small{font-size:.5em;color:var(--dim);font-weight:500;margin-left:2px}
   .kpi .k{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin-top:8px}
   .kpi .note{font-size:12px;color:var(--dim2);margin-top:3px;min-height:1em}
 
   section{margin-top:36px}
   .sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:16px}
-  .sec-head h2{font-family:'Chakra Petch';font-weight:600;font-size:clamp(18px,2.6vw,23px);letter-spacing:-.01em}
-  .sec-head .idx{font-family:'Space Mono';color:var(--amber);font-size:13px;letter-spacing:.1em}
+  .sec-head h2{font-family:var(--sf);font-weight:600;font-size:clamp(18px,2.6vw,23px);letter-spacing:-.01em}
+  .sec-head .idx{font-family:var(--sf);color:var(--amber);font-size:13px;letter-spacing:.1em}
   .sec-head .rule{flex:1;height:1px;background:var(--line)}
-  .sec-head .dica-lista{font-size:13px;font-weight:600;color:var(--amber);white-space:nowrap;align-self:center;background:rgba(255,162,58,.12);border:1px solid rgba(255,162,58,.45);border-radius:20px;padding:4px 12px}
+  .sec-head .dica-lista{font-size:13px;font-weight:600;color:var(--amber);white-space:nowrap;align-self:center;background:rgba(26,159,255,.12);border:1px solid rgba(26,159,255,.45);border-radius:20px;padding:4px 12px}
   .sec-head .dica-lista::before{content:"👆 "}
   .sec-head:has(.dica-lista){flex-wrap:wrap}
   @media (max-width:720px){.sec-head .dica-lista{order:9;margin-top:-4px;white-space:normal}}
@@ -95,12 +93,12 @@ if (window.LEITOR) document.documentElement.classList.add('leitor');
     .tbl-wrap tbody td:nth-child(6){grid-area:act}
     .tbl-wrap tbody td[colspan]{grid-column:1/-1;grid-area:auto}
     .tbl-wrap tbody td:nth-child(4){text-align:left;color:var(--text)}
-    .tbl-wrap tbody td:nth-child(4)::before{content:"⏱ Horas jogadas  ";font-family:Inter,system-ui,sans-serif;color:var(--dim);white-space:pre}
-    .tbl-wrap tbody td:nth-child(1)::before{content:"Finalizado em ";font-family:Inter,system-ui,sans-serif;color:var(--dim)}
+    .tbl-wrap tbody td:nth-child(4)::before{content:"⏱ Horas jogadas  ";font-family:var(--sf);color:var(--dim);white-space:pre}
+    .tbl-wrap tbody td:nth-child(1)::before{content:"Finalizado em ";font-family:var(--sf);color:var(--dim)}
     .tbl-wrap tbody td:nth-child(1){white-space:nowrap}
     .tbl-wrap tbody td:nth-child(3)::before{content:"· ";color:var(--dim2)}
     .tbl-wrap tbody td:nth-child(5){display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding-left:6px!important}
-    .tbl-wrap tbody td:nth-child(5)::before{content:"Nota";font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);font-family:Inter,system-ui,sans-serif}
+    .tbl-wrap tbody td:nth-child(5)::before{content:"Nota";font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);font-family:var(--sf)}
     .tbl-wrap tbody td:nth-child(5) .pill{font-size:15px;padding:4px 10px}
     .tbl-wrap .act .iconbtn{width:26px;height:26px;font-size:12px}
     .tbl-wrap .game-cell{gap:10px}
@@ -113,9 +111,9 @@ if (window.LEITOR) document.documentElement.classList.add('leitor');
   .busca{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:10px 0;margin:-6px 0 8px;background:rgba(27,27,27,.95);border-radius:12px}
   .busca input{flex:1;min-width:0;font-size:16px;padding:11px 14px 11px 38px;border-radius:12px;
     background:var(--surface2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a3a3a3' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E") 12px center/18px no-repeat}
-  .busca #buscaInfo{font-family:'Space Mono';font-size:12px;color:var(--dim);white-space:nowrap;padding-right:6px}
+  .busca #buscaInfo{font-family:var(--sf);font-size:12px;color:var(--dim);white-space:nowrap;padding-right:6px}
   .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:22px}
-  .card h3{font-family:'Chakra Petch';font-weight:500;font-size:15px;color:var(--dim);letter-spacing:.06em;text-transform:uppercase;margin-bottom:18px}
+  .card h3{font-family:var(--sf);font-weight:500;font-size:15px;color:var(--dim);letter-spacing:.06em;text-transform:uppercase;margin-bottom:18px}
   .grid2{display:grid;grid-template-columns:1.4fr 1fr;gap:20px}
 
   /* ---- FORM ---- */
@@ -134,11 +132,11 @@ if (window.LEITOR) document.documentElement.classList.add('leitor');
   .field.check{flex:0 0 auto;flex-direction:row;align-items:center;gap:9px;padding-bottom:9px}
   .field.check input{width:20px;height:20px;accent-color:var(--amber);cursor:pointer}
   .field.check label{text-transform:none;font-size:13px;color:var(--text);letter-spacing:0}
-  .btn{font-family:'Chakra Petch';font-weight:600;font-size:14px;padding:11px 20px;border-radius:11px;
+  .btn{font-family:var(--sf);font-weight:600;font-size:14px;padding:11px 20px;border-radius:11px;
     border:1px solid var(--line2);background:var(--surface2);color:var(--text);cursor:pointer;transition:.16s;white-space:nowrap}
   .btn:hover{border-color:var(--amber);color:#fff}
   .btn.primary{background:var(--amber);color:#1c1c1c;border-color:var(--amber)}
-  .btn.primary:hover{background:#ffb254}
+  .btn.primary:hover{background:#47bfff}
   .btn.ghost{background:transparent}
   .btn.danger:hover{border-color:var(--rose);color:var(--rose)}
   .form-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center}
@@ -152,22 +150,22 @@ if (window.LEITOR) document.documentElement.classList.add('leitor');
   /* ---- YEAR COMPARISON ---- */
   .years{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px}
   .ycard{background:linear-gradient(160deg,var(--surface),var(--bg2));border:1px solid var(--line);border-radius:var(--r);padding:18px;position:relative;overflow:hidden}
-  .ycard .yr{font-family:'Chakra Petch';font-weight:700;font-size:26px;line-height:1;color:var(--yc)}
+  .ycard .yr{font-family:var(--sf);font-weight:700;font-size:26px;line-height:1;color:var(--yc)}
   .ycard .partial{font-size:11px;color:var(--dim2);letter-spacing:.06em;margin-top:2px;min-height:1em}
   .ycard dl{margin-top:14px;display:flex;flex-direction:column;gap:8px}
   .ycard .row{display:flex;justify-content:space-between;align-items:baseline;font-size:13px}
   .ycard .row dt{color:var(--dim)}
-  .ycard .row dd{font-family:'Space Mono';font-weight:700}
+  .ycard .row dd{font-family:var(--sf);font-weight:700}
   .cmp-bars{margin-top:4px}
   .cbrow{display:grid;grid-template-columns:56px 1fr auto;align-items:center;gap:12px;font-size:13px;margin-bottom:11px}
-  .cbrow .yl{font-family:'Chakra Petch';font-weight:600;color:var(--yc)}
+  .cbrow .yl{font-family:var(--sf);font-weight:600;color:var(--yc)}
   .cbrow .track{height:14px;background:rgba(255,255,255,.05);border-radius:7px;overflow:hidden}
   .cbrow .fill{height:100%;border-radius:7px;width:0;transition:width 1s cubic-bezier(.2,.7,.2,1);background:linear-gradient(90deg,color-mix(in srgb,var(--yc) 45%,transparent),var(--yc))}
-  .cbrow .cv{font-family:'Space Mono';font-size:12px;min-width:70px;text-align:right}
+  .cbrow .cv{font-family:var(--sf);font-size:12px;min-width:70px;text-align:right}
 
   /* ---- TABS ---- */
   .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0}
-  .tab{font-family:'Chakra Petch';font-weight:600;font-size:14px;padding:9px 18px;border-radius:11px;
+  .tab{font-family:var(--sf);font-weight:600;font-size:14px;padding:9px 18px;border-radius:11px;
     border:1px solid var(--line2);background:var(--surface);color:var(--dim);cursor:pointer;transition:.18s}
   .tab:hover{color:var(--text);border-color:var(--yr)}
   .tab[aria-selected="true"]{background:var(--yr);color:#1c1c1c;border-color:var(--yr)}
@@ -178,17 +176,17 @@ if (window.LEITOR) document.documentElement.classList.add('leitor');
   .brow .nm{color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .brow .track{height:12px;background:rgba(255,255,255,.05);border-radius:6px;overflow:hidden}
   .brow .fill{height:100%;border-radius:6px;background:linear-gradient(90deg,var(--amber-deep),var(--yr));width:0;transition:width .9s cubic-bezier(.2,.7,.2,1)}
-  .brow .val{font-family:'Space Mono';font-size:12px;color:var(--text);min-width:52px;text-align:right}
+  .brow .val{font-family:var(--sf);font-size:12px;color:var(--text);min-width:52px;text-align:right}
   .brow.plat .nm{color:var(--text)}
 
   /* todas as barras de "horas por jogo": gradiente andando (periódico, sem degrau) + reflexo, cada uma na sua cor */
-  .brow .fill{position:relative;overflow:hidden;background:linear-gradient(90deg,var(--amber-deep),var(--yr) 25%,#ffc98a 50%,var(--yr) 75%,var(--amber-deep));
+  .brow .fill{position:relative;overflow:hidden;background:linear-gradient(90deg,var(--amber-deep),var(--yr) 25%,#66c0f4 50%,var(--yr) 75%,var(--amber-deep));
     background-size:200% 100%;animation:platFlow 4.2s linear infinite}
   .brow .fill::before{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.45) 50%,transparent 62%);
     background-size:300% 100%;animation:platShine 3s ease-in-out infinite}
   .brow:nth-child(2n) .fill::before{animation-delay:-1s} .brow:nth-child(3n) .fill::before{animation-delay:-2s}
   /* distribuição das notas: tudo laranja */
-  #notaBars .vbar .col{background:linear-gradient(180deg,var(--amber),rgba(255,122,24,.3))}
+  #notaBars .vbar .col{background:linear-gradient(180deg,var(--amber),rgba(16,105,184,.3))}
   /* vitrine de platinas: prata andando + reflexo passando + brilhinhos */
   .trophy{background-image:linear-gradient(110deg,rgba(237,238,246,.04),rgba(237,238,246,.13) 20%,rgba(255,255,255,.24) 33%,rgba(237,238,246,.13) 46%,rgba(237,238,246,.04) 66%,rgba(137,144,166,.10) 83%,rgba(237,238,246,.04))!important;background-size:300% 100%!important;
     animation:trophyFlow 7s linear infinite}
@@ -229,8 +227,8 @@ if (window.LEITOR) document.documentElement.classList.add('leitor');
   .vbars{display:flex;align-items:flex-end;gap:7px;height:180px;padding-top:10px}
   .vbar{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;justify-content:flex-end;height:100%}
   .vbar .col{width:100%;max-width:40px;border-radius:6px 6px 3px 3px;background:linear-gradient(180deg,var(--teal),rgba(87,217,196,.3));min-height:3px;height:0;transition:height .8s cubic-bezier(.2,.7,.2,1)}
-  .vbar.hot .col,#monthBars.anos .vbar .col{background:linear-gradient(180deg,var(--amber),rgba(255,122,24,.3))}
-  .vbar .cnt{font-family:'Space Mono';font-size:12px;color:var(--text)}
+  .vbar.hot .col,#monthBars.anos .vbar .col{background:linear-gradient(180deg,var(--amber),rgba(16,105,184,.3))}
+  .vbar .cnt{font-family:var(--sf);font-size:12px;color:var(--text)}
   .vbar .lab{font-size:11px;color:var(--dim2);text-align:center}
 
   .donut-wrap{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
@@ -238,15 +236,15 @@ if (window.LEITOR) document.documentElement.classList.add('leitor');
   .leg{display:flex;flex-direction:column;gap:11px;font-size:14px}
   .leg .li{display:flex;align-items:center;gap:10px}
   .leg .dot{width:12px;height:12px;border-radius:3px;flex-shrink:0}
-  .leg .li b{font-family:'Space Mono';font-weight:700}
+  .leg .li b{font-family:var(--sf);font-weight:700}
   .leg .li span{color:var(--dim)}
 
   .hl{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
   .curios .hcard{background:var(--surface2)}
   .hcard{background:linear-gradient(160deg,var(--surface),var(--bg2));border:1px solid var(--line);border-radius:var(--r);padding:20px;position:relative;overflow:hidden}
-  .hcard .tag{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--yr);font-family:'Chakra Petch';font-weight:600}
-  .hcard .big{font-family:'Chakra Petch';font-weight:700;font-size:19px;margin:10px 0 4px;line-height:1.15}
-  .hcard .meta{font-family:'Space Mono';font-size:13px;color:var(--dim)}
+  .hcard .tag{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--yr);font-family:var(--sf);font-weight:600}
+  .hcard .big{font-family:var(--sf);font-weight:700;font-size:19px;margin:10px 0 4px;line-height:1.15}
+  .hcard .meta{font-family:var(--sf);font-size:13px;color:var(--dim)}
   .hcard .emo{position:absolute;right:14px;top:12px;font-size:24px;opacity:.9}
 
   .plat-sec .card{background:linear-gradient(160deg,rgba(237,238,246,.06),rgba(137,144,166,.02)),var(--surface);border-color:rgba(237,238,246,.18)}
@@ -254,20 +252,20 @@ if (window.LEITOR) document.documentElement.classList.add('leitor');
   .trophy{background:linear-gradient(150deg,rgba(237,238,246,.14),rgba(137,144,166,.05));border:1px solid rgba(237,238,246,.22);border-radius:14px;padding:16px 15px;text-align:center;position:relative;overflow:hidden}
   .trophy::before{content:"";position:absolute;top:-40%;left:-30%;width:60%;height:180%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.16),transparent);transform:rotate(20deg)}
   .trophy .ic{font-size:24px;filter:grayscale(.2) drop-shadow(0 2px 4px rgba(0,0,0,.4))}
-  .trophy .tn{font-family:'Chakra Petch';font-weight:600;font-size:14px;margin-top:8px;line-height:1.2;color:var(--plat-a)}
-  .trophy .th{font-family:'Space Mono';font-size:12px;color:var(--dim);margin-top:5px}
+  .trophy .tn{font-family:var(--sf);font-weight:600;font-size:14px;margin-top:8px;line-height:1.2;color:var(--plat-a)}
+  .trophy .th{font-family:var(--sf);font-size:12px;color:var(--dim);margin-top:5px}
   .plat-empty{color:var(--dim);font-size:14px}
 
   .tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
   table{width:100%;border-collapse:collapse;min-width:760px;font-size:14px}
-  thead th{font-family:'Chakra Petch';font-weight:600;text-align:left;padding:13px 16px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--amber);border-bottom:1px solid var(--line2);position:sticky;top:0;background:var(--surface)}
+  thead th{font-family:var(--sf);font-weight:600;text-align:left;padding:13px 16px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--amber);border-bottom:1px solid var(--line2);position:sticky;top:0;background:var(--surface)}
   tbody td{padding:11px 16px;border-bottom:1px solid var(--line)}
   tbody tr:last-child td{border-bottom:none}
   tbody tr:hover{background:rgba(255,255,255,.03)}
   td.nm{font-weight:500}
   td.mono,th.r{text-align:right}
-  td.mono{font-family:'Space Mono';font-size:13px}
-  .pill{display:inline-block;font-family:'Space Mono';font-size:12px;font-weight:700;padding:3px 9px;border-radius:20px;min-width:34px;text-align:center}
+  td.mono{font-family:var(--sf);font-size:13px}
+  .pill{display:inline-block;font-family:var(--sf);font-size:12px;font-weight:700;padding:3px 9px;border-radius:20px;min-width:34px;text-align:center}
   .plat-yes{color:var(--plat-a);font-size:15px}
   .plat-no{color:var(--dim2)}
   .plat-badge{display:inline-block;width:14px;height:14px;transform:rotate(45deg);border-radius:3px;background:linear-gradient(135deg,var(--plat-a),var(--plat-c));box-shadow:0 0 6px rgba(237,238,246,.35);border:1px solid rgba(255,255,255,.45)}
@@ -283,7 +281,7 @@ if (window.LEITOR) document.documentElement.classList.add('leitor');
   .plt{font-size:12px;color:var(--dim);white-space:nowrap}
   .game-cell{display:flex;align-items:center;gap:11px}
   .thumb{width:42px;height:42px;border-radius:9px;position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;border:1px solid rgba(255,255,255,.1)}
-  .thumb .mono-i{font-family:'Chakra Petch';font-weight:700;font-size:14px;color:#fff;opacity:.92;letter-spacing:.02em}
+  .thumb .mono-i{font-family:var(--sf);font-weight:700;font-size:14px;color:#fff;opacity:.92;letter-spacing:.02em}
   .thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   .act{display:flex;gap:6px;justify-content:flex-end}
   .iconbtn{background:transparent;border:1px solid var(--line2);color:var(--dim);width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:13px;transition:.15s;line-height:1}
@@ -292,7 +290,7 @@ if (window.LEITOR) document.documentElement.classList.add('leitor');
 
   footer{margin-top:44px;padding-top:22px;border-top:1px solid var(--line);color:var(--dim2);font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
   footer .mono{color:var(--dim)}
-  .note-box{margin-top:14px;background:rgba(255,162,58,.07);border:1px solid rgba(255,162,58,.22);border-radius:12px;padding:14px 16px;font-size:13px;color:var(--dim)}
+  .note-box{margin-top:14px;background:rgba(26,159,255,.07);border:1px solid rgba(26,159,255,.22);border-radius:12px;padding:14px 16px;font-size:13px;color:var(--dim)}
   .note-box b{color:var(--amber)}
 
   @media(max-width:860px){
@@ -329,7 +327,7 @@ if (window.LEITOR) document.documentElement.classList.add('leitor');
   @keyframes pop{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
   @media(prefers-reduced-motion:reduce){.drill-panel{animation:none}}
   .drill-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
-  .drill-head h3{font-family:'Chakra Petch';font-weight:700;font-size:21px;line-height:1.15}
+  .drill-head h3{font-family:var(--sf);font-weight:700;font-size:21px;line-height:1.15}
   .drill-sub{font-size:13px;color:var(--dim);margin:4px 0 18px}
   .drill-close{background:transparent;border:1px solid var(--line2);color:var(--dim);width:34px;height:34px;border-radius:9px;cursor:pointer;font-size:15px;flex-shrink:0;transition:.15s}
   .drill-close:hover{color:var(--text);border-color:var(--amber)}
@@ -339,12 +337,12 @@ if (window.LEITOR) document.documentElement.classList.add('leitor');
   .di-name{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .di-sub{font-size:12px;color:var(--dim2);margin-top:2px}
   .di-right{display:flex;align-items:center;gap:12px;flex-shrink:0}
-  .di-h{font-family:'Space Mono';font-size:13px;color:var(--text)}
+  .di-h{font-family:var(--sf);font-size:13px;color:var(--text)}
 
   /* critic vs mine */
   .crit-wrap{display:inline-flex;align-items:center;gap:8px;justify-content:flex-end}
-  .crit-wrap b{font-family:'Space Mono';color:var(--dim);font-weight:700}
-  .delta{font-family:'Space Mono';font-size:11px;font-weight:700;padding:2px 6px;border-radius:6px;white-space:nowrap}
+  .crit-wrap b{font-family:var(--sf);color:var(--dim);font-weight:700}
+  .delta{font-family:var(--sf);font-size:11px;font-weight:700;padding:2px 6px;border-radius:6px;white-space:nowrap}
   .delta.up{color:var(--green);background:rgba(139,226,139,.12)}
   .delta.down{color:var(--rose);background:rgba(255,107,138,.12)}
   .delta.eq{color:var(--dim2);background:rgba(255,255,255,.05)}
@@ -358,7 +356,7 @@ if (window.LEITOR) document.documentElement.classList.add('leitor');
   .sc-leg .li{display:flex;align-items:center;gap:9px;color:var(--dim)}
   .sc-leg .dot{width:11px;height:11px;border-radius:50%;flex-shrink:0}
   .sc-stat{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:13px 15px}
-  .sc-stat .n{font-family:'Chakra Petch';font-weight:700;font-size:22px;line-height:1}
+  .sc-stat .n{font-family:var(--sf);font-weight:700;font-size:22px;line-height:1}
   .sc-stat .l{font-size:12px;color:var(--dim);margin-top:4px}
   .sc-empty{color:var(--dim);font-size:14px;padding:8px 0}
 </style>
@@ -372,9 +370,9 @@ if (window.LEITOR) document.documentElement.classList.add('leitor');
   .trophy:nth-child(2n){animation-delay:-1.3s,-.6s!important} .trophy:nth-child(3n){animation-delay:-2.6s,-1.2s!important}
   .trophy .tcover{aspect-ratio:460/215;position:relative;overflow:hidden;border-radius:12px 12px 4px 4px;display:grid;place-items:center}
   .trophy .tcover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-  .trophy .tcover .mono-i{font-family:'Chakra Petch';font-weight:700;font-size:26px;color:rgba(255,255,255,.85)}
+  .trophy .tcover .mono-i{font-family:var(--sf);font-weight:700;font-size:26px;color:rgba(255,255,255,.85)}
   .trophy .tn{padding:0 10px;margin-top:10px!important}
-  .trophy{padding:0 0 8px!important}\n  .trophy .tano{text-align:center;margin-top:7px;font-family:'Chakra Petch';font-weight:600;font-size:15px;letter-spacing:.08em;color:var(--plat-a)}
+  .trophy{padding:0 0 8px!important}\n  .trophy .tano{text-align:center;margin-top:7px;font-family:var(--sf);font-weight:600;font-size:15px;letter-spacing:.08em;color:var(--plat-a)}
   .trophy .tfita{position:absolute!important;top:5px;right:7px;width:22px;height:28px;z-index:3!important}
   .trophy::before{z-index:2}
   .trophy::after{z-index:2}
@@ -896,22 +894,22 @@ function renderScatter(list){
   [40,50,60,70,80,90,100].forEach(t=>{
     grid+=`<line x1="${sx(t)}" y1="${padT}" x2="${sx(t)}" y2="${padT+plotH}" stroke="rgba(255,255,255,.05)"/>`
         +`<line x1="${padL}" y1="${sy(t)}" x2="${padL+plotW}" y2="${sy(t)}" stroke="rgba(255,255,255,.05)"/>`
-        +`<text x="${sx(t)}" y="${padT+plotH+14}" fill="#7a7a7a" font-size="9" text-anchor="middle" font-family="Space Mono">${t}</text>`
-        +`<text x="${padL-6}" y="${sy(t)+3}" fill="#7a7a7a" font-size="9" text-anchor="end" font-family="Space Mono">${t}</text>`;
+        +`<text x="${sx(t)}" y="${padT+plotH+14}" fill="#7a7a7a" font-size="9" text-anchor="middle" font-family="var(--sf)">${t}</text>`
+        +`<text x="${padL-6}" y="${sy(t)+3}" fill="#7a7a7a" font-size="9" text-anchor="end" font-family="var(--sf)">${t}</text>`;
   });
   const diag=`<line x1="${sx(40)}" y1="${sy(40)}" x2="${sx(100)}" y2="${sy(100)}" stroke="#7a7a7a" stroke-dasharray="4 4"/>`;
   let pts='';
   withC.forEach(g=>{const d=g.nota*10-g.crit, col=d>2?'var(--green)':d<-2?'var(--rose)':'var(--amber)';
     pts+=`<circle class="sc-dot" data-id="${g.id}" cx="${sx(g.crit).toFixed(1)}" cy="${sy(g.nota*10).toFixed(1)}" r="5.5" fill="${col}" fill-opacity=".82" stroke="#1e1e1e"><title>${esc(g.name)} — você ${g.nota} · crítica ${g.crit}</title></circle>`;});
-  const ax=`<text x="${padL+plotW/2}" y="${H-1}" fill="#a3a3a3" font-size="10" text-anchor="middle" font-family="Chakra Petch">Metacritic →</text>`
-    +`<text x="11" y="${padT+plotH/2}" fill="#a3a3a3" font-size="10" text-anchor="middle" font-family="Chakra Petch" transform="rotate(-90 11 ${padT+plotH/2})">Minha nota →</text>`;
+  const ax=`<text x="${padL+plotW/2}" y="${H-1}" fill="#a3a3a3" font-size="10" text-anchor="middle" font-family="var(--sf)">Metacritic →</text>`
+    +`<text x="11" y="${padT+plotH/2}" fill="#a3a3a3" font-size="10" text-anchor="middle" font-family="var(--sf)" transform="rotate(-90 11 ${padT+plotH/2})">Minha nota →</text>`;
   svgEl.innerHTML=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${grid}${diag}${pts}${ax}</svg>`;
   const up=withC.filter(g=>g.nota*10-g.crit>2).length, down=withC.filter(g=>g.nota*10-g.crit<-2).length, eq=withC.length-up-down;
   const avgMine=withC.reduce((s,g)=>s+g.nota*10,0)/withC.length, avgCrit=withC.reduce((s,g)=>s+g.crit,0)/withC.length;
   side.innerHTML=`<div class="sc-leg">
-    <div class="li"><span class="dot" style="background:var(--green)"></span>Curtiu mais que a crítica<b style="color:var(--text);margin-left:auto;font-family:Space Mono">${up}</b></div>
-    <div class="li"><span class="dot" style="background:var(--amber)"></span>De acordo (±2)<b style="color:var(--text);margin-left:auto;font-family:Space Mono">${eq}</b></div>
-    <div class="li"><span class="dot" style="background:var(--rose)"></span>Curtiu menos<b style="color:var(--text);margin-left:auto;font-family:Space Mono">${down}</b></div></div>
+    <div class="li"><span class="dot" style="background:var(--green)"></span>Curtiu mais que a crítica<b style="color:var(--text);margin-left:auto;font-family:var(--sf)">${up}</b></div>
+    <div class="li"><span class="dot" style="background:var(--amber)"></span>De acordo (±2)<b style="color:var(--text);margin-left:auto;font-family:var(--sf)">${eq}</b></div>
+    <div class="li"><span class="dot" style="background:var(--rose)"></span>Curtiu menos<b style="color:var(--text);margin-left:auto;font-family:var(--sf)">${down}</b></div></div>
     <div class="sc-stat"><div class="n">${(avgMine/10).toFixed(1).replace('.',',')} <span style="color:var(--dim2);font-size:.7em">vs</span> ${(avgCrit/10).toFixed(1).replace('.',',')}</div><div class="l">sua média × média da crítica · ${withC.length} jogos</div></div>
     <div style="font-size:12px;color:var(--dim2)">Clique num ponto para abrir o jogo. A linha tracejada é onde você e a crítica concordam.</div>`;
 }
@@ -1248,15 +1246,15 @@ html.leitor .leitor-tag{margin-bottom:0}</style>
 </script>
 <style>
   #tbody tr:not(.det){cursor:pointer}
-  #tbody tr.det-on{background:rgba(255,162,58,.06)}
+  #tbody tr.det-on{background:rgba(26,159,255,.06)}
   #tbody tr.det td{padding:0 12px 14px!important;border-bottom:1px solid var(--line);white-space:normal!important;text-align:left!important;font-family:inherit!important}
   .detbox{max-width:100%;min-width:0;box-sizing:border-box;background:var(--surface2);border:1px solid var(--line2);border-radius:14px;padding:14px 14px 12px;animation:detIn .18s ease-out;cursor:default}
   @keyframes detIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
-  .detbox h4{font-family:'Chakra Petch';font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);margin:2px 0 8px}
+  .detbox h4{font-family:var(--sf);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);margin:2px 0 8px}
   .detbox h4:not(:first-child){margin-top:14px}
   .detgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
   .detgrid .it{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0}
-  .detgrid .it b{display:block;font-family:'Space Mono';font-size:14px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .detgrid .it b{display:block;font-family:var(--sf);font-size:14px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .detgrid .it span{display:block;font-size:11px;color:var(--dim);margin-top:2px}
   .detgrid .it.larga{grid-column:span 2}
   .detgrid .it.rara{grid-column:1/-1;display:flex;gap:12px;align-items:center;padding:10px}
@@ -1302,11 +1300,18 @@ html.leitor .leitor-tag{margin-bottom:0}</style>
     let h = '';
     if (s && s.tem) {
       const c = s.conq || {}, fim = new Date(g.date + 'T12:00') / 1000;
-      const dias = c.primeira ? Math.round((fim - c.primeira) / 86400) : null;
+      // começo da jogada que terminou no zeramento: volta pelas conquistas até achar um intervalo de 60+ dias
+      // (assim um começo antigo, largado e retomado anos depois, não estraga a conta)
+      let ini = c.primeira || null;
+      if (c.datas && c.datas.length) {
+        const ate = c.datas.filter(t => t <= fim + 86400);
+        if (ate.length) { let k = ate.length - 1; while (k > 0 && ate[k] - ate[k - 1] < 60 * 86400) k--; ini = ate[k]; } else ini = null;
+      }
+      const dias = ini ? Math.max(0, Math.round((fim - ini) / 86400)) : null;
       h += '<h4>Na Steam</h4><div class="detgrid">';
       // 1ª linha: do começo até zerar | média por semana
-      h += it(dias == null || dias < 0 ? '—' : dias === 0 ? 'no mesmo dia' : `${dias} dias`, 'do começo até zerar');
-      h += it(dias > 6 && g.min ? hm(g.min / (dias / 7)) : '—', 'média por semana até zerar');
+      h += it(dias == null ? '—' : dias === 0 ? 'no mesmo dia' : `${dias} ${dias === 1 ? 'dia' : 'dias'}`, 'do começo até zerar');
+      h += it(dias != null && g.min ? hm(g.min / Math.max(1, dias / 7)) : '—', 'média por semana até zerar');
       // 2ª linha: primeira sessão | última sessão
       h += it(dia(c.primeira), 'primeira sessão') + it(dia(s.ultima_vez), 'última sessão');
       // 3ª linha: conquistas | depois de zerar (ou conquistas por hora)
@@ -1346,7 +1351,7 @@ html.leitor .leitor-tag{margin-bottom:0}</style>
   .sync-ov.on{display:flex}
   .sync-card{background:linear-gradient(160deg,var(--surface),var(--bg2));border:1px solid var(--line2);border-radius:var(--r);width:min(720px,100%);max-height:86vh;display:flex;flex-direction:column}
   .sync-card header{padding:20px 22px 10px}
-  .sync-card h3{font-family:'Chakra Petch';font-size:20px}
+  .sync-card h3{font-family:var(--sf);font-size:20px}
   .sync-card .sub{color:var(--dim);font-size:13px;margin-top:4px}
   .sync-list{overflow:auto;padding:4px 22px;flex:1}
   .sync-row{display:grid;grid-template-columns:1fr auto;gap:6px 14px;padding:11px 0;border-top:1px solid var(--line);font-size:14px}
@@ -1467,5 +1472,116 @@ html.leitor .leitor-tag{margin-bottom:0}</style>
   }).catch(() => {});
 })();
 </script>
+<style id="tema-steam">
+/* ===== Tema "Steam": só visual. Entra por último e sobrepõe o resto. ===== */
+:root{
+  --bg:#131b26; --bg2:#0f141a; --surface:#0f161f; --surface2:#141d25;
+  --line:rgba(255,255,255,.06); --line2:rgba(255,255,255,.11);
+  --text:#dcdedf; --dim:#8f98a0; --dim2:#67707b;
+  --amber:#126cad; --amber-deep:#0b477d; --yr:#126cad;
+  --ouro:#ad881e; --btn:rgba(70,76,83,.22); --btn-h:rgba(70,76,83,.38);
+  --campo:#090e13; --r:4px;
+  --sf:"Motiva Sans","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{font-family:var(--sf)!important;color:var(--text);letter-spacing:0;
+  background:#131b26 linear-gradient(180deg,#1d3040 0,#152431 180px,#131b26 520px,#0f141a 100%) no-repeat!important;
+  padding:max(14px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))!important;
+  -webkit-tap-highlight-color:transparent}
+::selection{background:#126cad;color:#fff}
+
+/* títulos de seção: caixa-alta cinza, como "CONQUISTAS ALCANÇADAS (42)" */
+.sec-head{gap:10px;margin-bottom:12px;align-items:center}
+.sec-head .idx{display:none}
+.sec-head h2{font-size:15px!important;font-weight:500;letter-spacing:.04em;text-transform:uppercase;color:#c7d5e0}
+.sec-head .rule{background:rgba(255,255,255,.08)}
+.card h3,.curios h3{font-size:13px!important;font-weight:500;letter-spacing:.05em;color:var(--dim)!important;margin-bottom:14px}
+
+/* painéis: chapados, cantos de 4px, sem brilho */
+.card,.hcard,.ycard,.form-card,.tbl-wrap,.share-base,.drill-panel,.sync-card{
+  background:rgba(9,14,19,.55)!important;border:0!important;border-radius:4px!important;box-shadow:none!important}
+.card{padding:16px}
+.note-box{background:rgba(18,108,173,.06)!important;border:1px solid rgba(18,108,173,.18)!important;border-radius:4px!important;color:var(--dim)}
+
+/* números do topo */
+.kpi{background:rgba(9,14,19,.55)!important;border:0!important;border-radius:4px!important;padding:14px 14px 12px!important}
+.kpi::after{display:none!important}
+.kpi .v{font-weight:500!important;color:#fff;letter-spacing:0}
+.kpi .k{font-size:11px!important;letter-spacing:.05em;color:var(--dim)!important}
+.kpi .note{color:var(--dim2)!important}
+
+/* botões e abas no jeito Steam */
+.btn,.tab,.trofMais,#listaMais{font-family:var(--sf)!important;font-weight:400!important;border:0!important;border-radius:2px!important;
+  background:var(--btn)!important;color:#dcdedf!important;box-shadow:none!important}
+.btn:hover,.tab:hover{background:var(--btn-h)!important;color:#fff!important}
+.btn.primary,.tab[aria-selected="true"]{background:linear-gradient(90deg,#0482ad,#1f4ead)!important;color:#fff!important}
+.btn.primary:hover{background:linear-gradient(90deg,#2a8aad,#355ead)!important}
+#sbZap{background:linear-gradient(90deg,#507817,#3c5e13)!important;color:#d2efa9!important}
+.tab{padding:8px 16px!important;font-size:14px!important}
+.iconbtn{border-radius:2px!important;border:0!important;background:var(--btn)!important;color:#c7d5e0!important}
+.iconbtn:hover{background:var(--btn-h)!important;color:#fff!important}
+.iconbtn.del:hover{background:#84291d!important}
+
+/* campos (busca, formulário, ordem) */
+input,select,textarea{background:var(--campo)!important;border:1px solid rgba(0,0,0,.5)!important;border-radius:2px!important;color:#dcdedf!important;font-family:var(--sf)!important}
+input::placeholder{color:#67707b;font-style:italic}
+input:focus,select:focus{outline:1px solid #126cad!important;outline-offset:0}
+.busca{background:rgba(15,20,26,.96)!important;border-radius:2px!important}
+.busca input{background:var(--campo) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238f98a0' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E") 12px center/17px no-repeat!important;padding-left:38px!important}
+.dica-lista{background:rgba(18,108,173,.12)!important;border-color:rgba(18,108,173,.45)!important;color:#4683a6!important;border-radius:2px!important}
+
+/* barras (horas por jogo, ano a ano, notas, meses): trilho escuro + azul Steam */
+.brow .track,.cbrow .track,.detbar{background:#090e13!important;border-radius:2px!important;height:10px}
+.brow .fill,.cbrow .fill{border-radius:2px!important}
+.brow:not(.plat) .fill{background:linear-gradient(90deg,#0a4c83,#126cad 25%,#4683a6 50%,#126cad 75%,#0a4c83)!important;background-size:200% 100%!important}
+.vbar .col,#notaBars .vbar .col,.vbar.hot .col,#monthBars.anos .vbar .col{background:linear-gradient(180deg,#3082ad,rgba(18,108,173,.25))!important;border-radius:2px 2px 0 0!important}
+.detbar i{background:linear-gradient(90deg,#126cad,#3082ad)!important}
+
+/* curiosidades */
+.curios .hcard{background:rgba(255,255,255,.04)!important}
+.hcard .tag{color:#4683a6!important;letter-spacing:.06em!important}
+.hcard .big{font-weight:600!important;color:#fff}
+.hcard .meta{color:var(--dim)!important}
+
+/* lista completa = lista de conquistas da Steam */
+thead th{background:transparent!important;color:var(--dim)!important;font-weight:500!important;letter-spacing:.05em!important;border-bottom:1px solid rgba(255,255,255,.08)!important}
+@media (min-width:721px){tbody td{border-bottom:1px solid rgba(255,255,255,.06)!important}}
+/* celular: cada jogo é uma cápsula; sem linhas por dentro, só a divisória entre uma e outra */
+@media (max-width:720px){.tbl-wrap tbody td{border:0!important}
+  .tbl-wrap tbody tr:not(.det){border-bottom:1px solid rgba(255,255,255,.24)!important;padding-top:18px!important;padding-bottom:18px!important}
+  .tbl-wrap tbody tr.det{border-bottom:1px solid rgba(255,255,255,.24)!important;padding-bottom:16px!important}
+  .tbl-wrap tbody tr.det-on{border-bottom:0!important}}
+tbody tr:hover,#tbody tr.det-on{background:rgba(255,255,255,.035)!important}
+td.nm{font-weight:600;color:#fff}
+.thumb{border-radius:2px!important;border:0!important;box-shadow:0 0 0 1px #1f3549,0 0 6px rgba(18,108,173,.35)}
+.pill{background:transparent!important;font-weight:700}
+.detbox{background:rgba(9,14,19,.7)!important;border:0!important;border-radius:4px!important}
+.detbox h4{color:var(--dim)!important;letter-spacing:.06em!important}
+.detgrid .it{background:rgba(255,255,255,.04)!important;border:0!important;border-radius:2px!important}
+.detgrid .it b{font-weight:600!important;color:#fff}
+.detgrid .it.rara{background:linear-gradient(90deg,rgba(173,136,30,.08),rgba(255,255,255,.03))!important}
+.detgrid .it.rara img{border-radius:2px!important;box-shadow:0 0 0 1px #1f3549,0 0 8px rgba(18,108,173,.45)!important}
+.detgrid .it.rara em{color:var(--ouro)!important}
+
+/* vitrine */
+.plat-sec .card{background:rgba(9,14,19,.55)!important}
+.trophy .tano{font-weight:600}
+
+/* rodapé, botão de topo, etiquetas */
+footer{color:var(--dim2)}
+.ir-topo{background:rgba(42,46,54,.95)!important;border:0!important;border-radius:2px!important;color:#4683a6!important}
+.leitor-tag{border-radius:2px!important;border-color:rgba(255,255,255,.12)!important}
+.share-base .sb-t{color:#fff}
+
+/* celular (Android/iPhone): toque, sem zoom ao digitar, sem atraso */
+#tbody tr,.tab,.btn,.trophy,.brow{touch-action:manipulation}
+@media (max-width:720px){
+  input,select,textarea{font-size:16px!important}
+  .kpi{padding:12px!important}
+  .kpi .v{font-size:24px!important}
+  .tbl-wrap tbody tr{padding:12px 10px!important}
+  .card{padding:14px}
+}
+</style>
 </body>
 </html>
