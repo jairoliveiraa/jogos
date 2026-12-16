@@ -485,6 +485,10 @@ if (window.LEITOR) document.documentElement.classList.add('leitor');
       </tr></thead><tbody id="tbody"></tbody></table>
     </div>
     <div class="note-box" id="noteBox"></div>
+    <div class="share-base">
+      <span class="sb-t">Mostrar a tabela pra alguém <small>(a pessoa só consegue ver, não edita nada)</small></span>
+      <div class="sb-b"><button class="btn ghost" id="sbCopiar">🔗 Copiar link</button><button class="btn primary" id="sbZap">Enviar no WhatsApp</button></div>
+    </div>
   </section>
 
   <footer>
@@ -1167,6 +1171,35 @@ html.leitor .leitor-tag{margin-bottom:0}</style>
     window.GENEROS = r.generos; try { renderScope(); } catch (e) {}
     if (Object.keys(r.generos).length >= ids.length) break;
   }
+})();
+</script>
+<style>
+  .share-base{margin-top:18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+  .share-base .sb-t{font-weight:600;font-size:14px}
+  .share-base .sb-t small{display:block;font-weight:400;color:var(--dim);font-size:12px;margin-top:2px}
+  .share-base .sb-b{display:flex;gap:10px;flex-wrap:wrap}
+  @media (max-width:720px){.share-base .sb-b{width:100%}.share-base .sb-b .btn{flex:1}}
+  html.leitor .share-base{display:none!important}
+</style>
+<script id="share-base">
+(() => {
+  const link = async () => { const { url } = await (await fetch('/api/jogos/link', { cache: 'no-store' })).json(); return url; };
+  const copiar = (t) => { const a = document.createElement('textarea'); a.value = t; a.setAttribute('readonly', '');
+    a.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(a); a.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} a.remove(); return ok; };
+  const semLink = () => alert('O link público ainda não está pronto. Tente de novo em 1 minuto.');
+  document.getElementById('sbCopiar').onclick = async () => {
+    try { const u = await link(); if (!u) return semLink();
+      if (copiar(u)) alert('Link copiado!\n\n' + u + '\n\nÉ só colar onde quiser. Quem abrir só consegue ver.'); else prompt('Copie o link:', u);
+    } catch (e) { alert('Não consegui falar com o servidor de casa.'); }
+  };
+  document.getElementById('sbZap').onclick = async () => {
+    try { const u = await link(); if (!u) return semLink();
+      const z = 'https://wa.me/?text=' + encodeURIComponent('Olha a minha lista de jogos zerados 🎮 ' + u);
+      if (/ServidorCasaApp/.test(navigator.userAgent)) location.href = z; else window.open(z, '_blank');
+    } catch (e) { alert('Não consegui falar com o servidor de casa.'); }
+  };
 })();
 </script>
 <style>
