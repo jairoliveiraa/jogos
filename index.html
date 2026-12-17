@@ -86,10 +86,8 @@ if (window.LEITOR) document.documentElement.classList.add('leitor');
   .sec-head h2{font-family:var(--sf);font-weight:600;font-size:clamp(18px,2.6vw,23px);letter-spacing:-.01em}
   .sec-head .idx{font-family:var(--sf);color:var(--amber);font-size:13px;letter-spacing:.1em}
   .sec-head .rule{flex:1;height:1px;background:var(--line)}
-  .sec-head .dica-lista{font-size:13px;font-weight:600;color:var(--amber);white-space:nowrap;align-self:center;background:rgba(26,159,255,.12);border:1px solid rgba(26,159,255,.45);border-radius:20px;padding:4px 12px}
-  .sec-head .dica-lista::before{content:"👆 "}
-  .sec-head:has(.dica-lista){flex-wrap:wrap}
-  @media (max-width:720px){.sec-head .dica-lista{order:9;margin-top:-4px;white-space:normal}}
+  .dica-lista{display:table;margin:0 0 12px;font-size:13px;font-weight:600;color:var(--amber);background:rgba(26,159,255,.12);border:1px solid rgba(26,159,255,.45);border-radius:20px;padding:4px 12px}
+  .dica-lista::before{content:"👇 "}
   @media (max-width:720px){
     .tbl-wrap{overflow:visible}
     .tbl-wrap table{min-width:0}
@@ -480,7 +478,7 @@ if (window.LEITOR) document.documentElement.classList.add('leitor');
 
   <!-- TABLE -->
   <section>
-    <div class="sec-head"><span class="idx">04</span><h2>A lista completa</h2><span class="dica-lista">Clique no jogo para obter mais detalhes</span><span class="rule"></span>
+    <div class="sec-head"><span class="idx">04</span><h2>A lista completa</h2><span class="rule"></span>
       <select id="ordem" class="ordem" aria-label="Ordenar lista">
         <option value="novo">Mais novo → mais antigo</option>
         <option value="antigo">Mais antigo → mais novo</option>
@@ -494,6 +492,7 @@ if (window.LEITOR) document.documentElement.classList.add('leitor');
         <option value="platina">Platinados primeiro</option>
       </select></div>
     <div class="busca"><input type="search" id="busca" placeholder="Buscar jogo (todos os anos)" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="Buscar jogo"><span id="buscaInfo"></span></div>
+    <div class="dica-lista">Clique no jogo para obter mais detalhes</div>
     <div class="tbl-wrap">
       <table><thead><tr>
         <th>Data</th><th>Jogo</th><th>Plataforma</th><th class="r">Horas</th><th class="r">Nota</th><th class="r">Ações</th>
@@ -1360,6 +1359,66 @@ html.leitor .leitor-tag{margin-bottom:0}</style>
 })();
 </script>
 <style>
+  .abas-card .abas-bar{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+  .abas-card .abas-bar .tab{flex:1 1 auto}
+  .abas-card .abas-pane[hidden]{display:none!important}
+  .abas-card .abas-pane > .card{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important}
+  .abas-card .abas-pane > .card > h3{display:none}
+  .abas-card .abas-pane .grid2{margin-top:16px!important}
+  .abas-card .abas-pane .grid2 .card > h3{display:block}
+  @media (max-width:720px){.abas-card .abas-bar .tab{flex:1 1 calc(50% - 6px);text-align:center}}
+</style>
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  // 1) gráficos "Jogos por ano", "Ano a ano", "Distribuição das notas" e "Onde eu joguei" viram abas de um só card
+  const cMes = $('monthBars').closest('.card'), cNota = $('notaBars').closest('.card'), cDonut = $('donut').closest('.card');
+  const secAno = $('yearCards').closest('section');
+  const card = document.createElement('div');
+  card.className = 'card abas-card';
+  card.style.marginTop = '20px';
+  const bar = document.createElement('div');
+  bar.className = 'abas-bar'; bar.setAttribute('role', 'tablist');
+  card.appendChild(bar);
+  const anoPane = document.createElement('div');
+  [...secAno.children].filter(e => !e.classList.contains('sec-head')).forEach(e => anoPane.appendChild(e));
+  const abas = [
+    [cMes, () => $('monthTitle').textContent || 'Jogos por ano'],
+    [anoPane, () => 'Ano a ano'],
+    [cNota, () => 'Notas'],
+    [cDonut, () => 'Onde eu joguei'],
+  ];
+  const grid = cMes.closest('.grid2');
+  grid.parentNode.insertBefore(card, grid);
+  const btns = abas.map(([el, nome], i) => {
+    const pane = document.createElement('div');
+    pane.className = 'abas-pane'; pane.hidden = i > 0;
+    pane.appendChild(el); card.appendChild(pane);
+    const b = document.createElement('button');
+    b.className = 'tab'; b.type = 'button'; b.setAttribute('role', 'tab');
+    b.setAttribute('aria-selected', i === 0 ? 'true' : 'false');
+    b.textContent = nome();
+    b.onclick = () => btns.forEach((x, k) => { x.setAttribute('aria-selected', k === i ? 'true' : 'false'); card.children[k + 1].hidden = k !== i; });
+    bar.appendChild(b);
+    return b;
+  });
+  // título da 1ª aba acompanha o filtro (Jogos por ano / Jogos por mês)
+  new MutationObserver(() => { btns[0].textContent = abas[0][1](); }).observe($('monthTitle'), { childList: true, characterData: true, subtree: true });
+  // o card "Horas por jogo" fica sozinho na largura toda; os grids vazios saem
+  document.querySelectorAll('.grid2').forEach(g => { if (!g.children.length) g.remove(); else if (g.children.length === 1 && !g.closest('.abas-card')) g.style.gridTemplateColumns = '1fr'; });
+  secAno.remove();
+  // 2) "Registrar jogo" vai para o fim da página (depois da lista completa)
+  const form = $('secForm'), lista = $('tbody').closest('section');
+  lista.parentNode.insertBefore(form, lista.nextSibling);
+  // ...mas os links de compartilhamento continuam por último, abaixo dele
+  const share = document.querySelector('.share-base');
+  if (share) { const sec = document.createElement('section'); sec.className = 'share-sec'; sec.appendChild(share); form.parentNode.insertBefore(sec, form.nextSibling); }
+  // 3) renumera os tópicos
+  let n = 0;
+  document.querySelectorAll('section .sec-head .idx').forEach(e => { if (e.closest('#secForm')) return; e.textContent = String(++n).padStart(2, '0'); });
+})();
+</script>
+<style>
   .sync-ov{position:fixed;inset:0;background:rgba(8,6,18,.72);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
   .sync-ov.on{display:flex}
   .sync-card{background:linear-gradient(160deg,var(--surface),var(--bg2));border:1px solid var(--line2);border-radius:var(--r);width:min(720px,100%);max-height:86vh;display:flex;flex-direction:column}
@@ -1596,5 +1655,276 @@ footer{color:var(--dim2)}
   .card{padding:14px}
 }
 </style>
+<!-- Pintor em canvas: o "modo escuro" do Samsung Internet escurece (÷8) todo fundo pintado por CSS e não dá
+     pra desligar pelo site (medido no aparelho em 16/12/2026). Canvas ele não toca. Então, só no Samsung
+     Internet, fundos, bordas, degradês (inclusive os animados) e capas são desenhados em canvas atrás do
+     conteúdo, e o CSS deles fica transparente. Nos outros navegadores nada disso roda. Teste: ?pintar -->
+<style>
+  html.sx, html.sx body{background:transparent!important}
+  html.sx body *:not(#sx_#sx_), html.sx body *:not(#sx_#sx_)::before, html.sx body *:not(#sx_#sx_)::after{background-color:transparent!important;background-image:none!important;box-shadow:none!important;border-color:transparent!important}
+  html.sx body img:not(#sx_#sx_){opacity:0!important}
+  html.sx .nm:not(#sx_#sx_){-webkit-text-fill-color:#eef1f6!important;color:#eef1f6!important}
+  html.sx .sx-camada{isolation:isolate}
+  html.sx :has(> img) > .mono-i{visibility:hidden}
+  html.sxon *, html.sxon *::before, html.sxon *::after{transition:none!important}
+  #sxPintor{position:fixed;left:0;top:0;width:100vw;height:100lvh;z-index:-1;pointer-events:none;display:block}
+  canvas.sx-l{position:absolute;left:0;top:0;width:100%;height:100%;z-index:-1;pointer-events:none;display:block}
+</style>
+<script>
+(function () {
+  if (!/SamsungBrowser/i.test(navigator.userAgent) && !/[?&]pintar\b/.test(location.search)) return;
+  const R = document.documentElement, D = () => Math.min(3, window.devicePixelRatio || 1);
+  R.classList.add('sxon');
+  const cv = document.createElement('canvas'); cv.id = 'sxPintor'; cv.className = 'sx-c';
+  document.body.prepend(cv);
+  const ctx = cv.getContext('2d');
+  const PROPS = ['backgroundImage', 'backgroundColor', 'backgroundSize', 'backgroundPosition', 'backgroundRepeat', 'backgroundClip', 'backgroundOrigin', 'opacity', 'transform',
+    'borderTopLeftRadius', 'borderTopRightRadius', 'borderBottomRightRadius', 'borderBottomLeftRadius', 'maskImage', 'webkitMaskImage', 'objectFit',
+    'paddingLeft', 'paddingTop', 'paddingRight', 'paddingBottom'];
+  const VIVOS = ['backgroundPosition', 'transform', 'opacity'];   // o que as animações mexem (continua valendo com o modo sx ligado)
+
+  // ---------- utilidades ----------
+  const split = (s) => { const out = []; let d = 0, a = 0; for (let i = 0; i < s.length; i++) { const c = s[i]; if (c === '(') d++; else if (c === ')') d--; else if (c === ',' && d === 0) { out.push(s.slice(a, i).trim()); a = i + 1; } } out.push(s.slice(a).trim()); return out.filter(Boolean); };
+  const px = (v, base) => { if (v == null) return 0; v = String(v).trim(); return v.endsWith('%') ? parseFloat(v) / 100 * base : (parseFloat(v) || 0); };
+  const transparente = (c) => !c || c === 'transparent' || /rgba\([^)]*,\s*0\)$/.test(c);
+  const imgCache = new Map();
+  function imagem(url) { let im = imgCache.get(url); if (!im) { im = new Image(); im.onload = pedir; im.src = url; imgCache.set(url, im); } return im.complete && im.naturalWidth ? im : null; }
+
+  function stops(lista, comp) {
+    const st = lista.map((t) => { const m = t.match(/^(rgba?\([^)]*\)|#[0-9a-f]+|[a-z]+)\s*(.*)$/i); if (!m) return null; const ps = m[2] ? m[2].split(/\s+/) : []; return { c: m[1], p: ps.map((x) => x.endsWith('deg') ? parseFloat(x) / 360 : x.endsWith('%') ? parseFloat(x) / 100 : parseFloat(x) / comp) }; }).filter(Boolean);
+    const fl = []; st.forEach((s) => { if (!s.p.length) fl.push({ c: s.c, p: null }); else s.p.forEach((p) => fl.push({ c: s.c, p })); });
+    if (!fl.length) return fl;
+    if (fl[0].p == null) fl[0].p = 0; if (fl[fl.length - 1].p == null) fl[fl.length - 1].p = 1;
+    let max = -Infinity; fl.forEach((s) => { if (s.p != null) { s.p = Math.max(s.p, max); max = s.p; } });
+    for (let i = 0; i < fl.length; i++) if (fl[i].p == null) { let j = i; while (fl[j].p == null) j++; const a = fl[i - 1].p, b = fl[j].p; for (let k = i; k < j; k++) fl[k].p = a + (b - a) * (k - i + 1) / (j - i + 1); i = j; }
+    return fl;
+  }
+  function addStops(g, fl) { fl.forEach((s) => g.addColorStop(Math.min(1, Math.max(0, s.p)), s.c)); }
+
+  function gradiente(c, img, w, h) {
+    const tipo = img.slice(0, img.indexOf('(')), corpo = img.slice(img.indexOf('(') + 1, img.lastIndexOf(')'));
+    let partes = split(corpo);
+    if (/linear-gradient/.test(tipo)) {
+      let ang = 180; const p0 = partes[0];
+      if (/(deg|turn|rad)$/.test(p0)) { ang = p0.endsWith('turn') ? parseFloat(p0) * 360 : p0.endsWith('rad') ? parseFloat(p0) * 180 / Math.PI : parseFloat(p0); partes = partes.slice(1); }
+      else if (/^to /.test(p0)) { ang = /right/.test(p0) ? (/top/.test(p0) ? 45 : /bottom/.test(p0) ? 135 : 90) : /left/.test(p0) ? (/top/.test(p0) ? 315 : /bottom/.test(p0) ? 225 : 270) : /top/.test(p0) ? 0 : 180; partes = partes.slice(1); }
+      const a = ang * Math.PI / 180, dx = Math.sin(a), dy = -Math.cos(a), L = Math.abs(w * dx) + Math.abs(h * dy);
+      const g = c.createLinearGradient(w / 2 - dx * L / 2, h / 2 - dy * L / 2, w / 2 + dx * L / 2, h / 2 + dy * L / 2);
+      const fl = stops(partes, L || 1); if (!fl.length) return;
+      // stops fora de 0..1 (px além do tamanho): estica a linha
+      const lo = Math.min(0, fl[0].p), hi = Math.max(1, fl[fl.length - 1].p);
+      if (lo < 0 || hi > 1) { const g2 = c.createLinearGradient(w / 2 - dx * L / 2 + dx * L * lo, h / 2 - dy * L / 2 + dy * L * lo, w / 2 - dx * L / 2 + dx * L * hi, h / 2 - dy * L / 2 + dy * L * hi); fl.forEach((s) => g2.addColorStop((s.p - lo) / (hi - lo), s.c)); c.fillStyle = g2; }
+      else { addStops(g, fl); c.fillStyle = g; }
+      c.fillRect(0, 0, w, h);
+    } else if (/radial-gradient/.test(tipo)) {
+      let cx = w / 2, cy = h / 2, raio = null, p0 = partes[0];
+      if (!/^(rgba?\(|#)/.test(p0)) {
+        partes = partes.slice(1);
+        const at = p0.split(/\bat\b/); if (at[1]) { const q = at[1].trim().split(/\s+/); cx = px(q[0], w); cy = px(q[1] || '50%', h); }
+        const ln = at[0].match(/(-?[\d.]+)px/); if (ln) raio = parseFloat(ln[1]);
+        else if (/closest-side/.test(at[0])) raio = Math.min(cx, cy, w - cx, h - cy);
+      }
+      const r = raio || Math.max(Math.hypot(cx, cy), Math.hypot(w - cx, cy), Math.hypot(cx, h - cy), Math.hypot(w - cx, h - cy));
+      const g = c.createRadialGradient(cx, cy, 0, cx, cy, Math.max(r, 0.01));
+      const fl = stops(partes, r); if (!fl.length) return; addStops(g, fl); c.fillStyle = g; c.fillRect(0, 0, w, h);
+    } else if (/conic-gradient/.test(tipo) && c.createConicGradient) {
+      let ini = 0, cx = w / 2, cy = h / 2; const p0 = partes[0];
+      if (/^(from|at)\b/.test(p0)) { partes = partes.slice(1); const f = p0.match(/from\s+([-\d.]+)deg/); if (f) ini = parseFloat(f[1]); const at = p0.split(/\bat\b/)[1]; if (at) { const q = at.trim().split(/\s+/); cx = px(q[0], w); cy = px(q[1] || '50%', h); } }
+      const g = c.createConicGradient((ini - 90) * Math.PI / 180, cx, cy);
+      const fl = stops(partes, 1); if (!fl.length) return; addStops(g, fl); c.fillStyle = g; c.fillRect(0, 0, w, h);
+    }
+  }
+  const tiles = new Map();
+  function tile(img, w, h) {
+    const d = D(), W = Math.max(1, Math.min(4096, Math.round(w * d))), H = Math.max(1, Math.min(4096, Math.round(h * d))), k = img + '|' + W + 'x' + H;
+    let t = tiles.get(k); if (t) return t;
+    if (tiles.size > 300) tiles.clear();
+    const oc = document.createElement('canvas'); oc.width = W; oc.height = H; const c = oc.getContext('2d');
+    c.scale(W / w, H / h); gradiente(c, img, w, h); tiles.set(k, oc); return oc;
+  }
+  function raios(cs, w, h) { return ['borderTopLeftRadius', 'borderTopRightRadius', 'borderBottomRightRadius', 'borderBottomLeftRadius'].map((k) => Math.max(0, Math.min(px(String(cs[k]).split(' ')[0], w), w / 2, h / 2))); }
+  function forma(c, x, y, w, h, r) { c.beginPath(); if (r && r.some((v) => v > 0) && c.roundRect) c.roundRect(x, y, Math.max(0, w), Math.max(0, h), r); else c.rect(x, y, w, h); }
+  const congela = (cs) => { const s = {}; for (const k of PROPS) s[k] = cs[k]; return s; };
+
+  // ---------- coleta: lê o CSS original (modo sx desligado por um instante) ----------
+  let itens = [], raizes = new Map(), sujo = true, fundo = null;
+  function caixaPseudo(el, cs, r) {
+    if (cs.position !== 'absolute' && cs.position !== 'fixed') return null;
+    const pcs = getComputedStyle(el), w = parseFloat(cs.width), h = parseFloat(cs.height); if (!(w > 0 && h > 0)) return null;
+    const bl = parseFloat(pcs.borderLeftWidth) || 0, bt = parseFloat(pcs.borderTopWidth) || 0, brw = parseFloat(pcs.borderRightWidth) || 0, bbw = parseFloat(pcs.borderBottomWidth) || 0;
+    let x = r.left + bl + (parseFloat(cs.left) || 0), y = r.top + bt + (parseFloat(cs.top) || 0);
+    if (cs.left === 'auto' && cs.right !== 'auto') x = r.right - brw - parseFloat(cs.right) - w;
+    if (cs.top === 'auto' && cs.bottom !== 'auto') y = r.bottom - bbw - parseFloat(cs.bottom) - h;
+    return { x, y, w, h };
+  }
+  function ler(el, ps, raiz, clips, alpha) {
+    const cs = getComputedStyle(el, ps);
+    if (ps && (cs.content === 'none' || cs.content === 'normal')) return null;
+    if (cs.visibility === 'hidden') return null;
+    const img = !ps && el.tagName === 'IMG';
+    const lados = ['Top', 'Right', 'Bottom', 'Left'];
+    const bw = lados.map((s) => cs['border' + s + 'Style'] === 'none' ? 0 : (parseFloat(cs['border' + s + 'Width']) || 0));
+    const bcor = lados.map((s) => cs['border' + s + 'Color']);
+    const borda = bw.some((v, i) => v > 0 && !transparente(bcor[i]));
+    if (!img && cs.backgroundImage === 'none' && transparente(cs.backgroundColor) && !borda) return null;
+    const r = el.getBoundingClientRect(); if (!r.width || !r.height) return null;
+    const b = ps ? caixaPseudo(el, cs, r) : { x: r.left, y: r.top, w: r.width, h: r.height }; if (!b) return null;
+    return { el, ps, cs: congela(cs), anim: cs.animationName !== 'none', b, raiz, clips, alpha, bw, bcor: borda ? bcor : null, img, sx: scrollX, sy: scrollY };
+  }
+  function coletar() {
+    R.classList.remove('sx');
+    itens = []; const novas = new Map();
+    const andar = (el, raiz, clips, alpha) => {
+      if (el.classList.contains('sx-c') || el.classList.contains('sx-l')) return;
+      const cs = getComputedStyle(el);
+      if (cs.display === 'none') return;
+      if (el !== document.body && (cs.position === 'fixed' || cs.position === 'sticky')) {
+        const r = el.getBoundingClientRect(); raiz = el; clips = []; alpha = 1; novas.set(el, { x: r.left, y: r.top });
+      } else alpha *= parseFloat(cs.opacity);
+      if (alpha <= 0.01) return;
+      if (el !== document.body) { const it = ler(el, null, raiz, clips, alpha); if (it) itens.push(it); }
+      const bf = ler(el, '::before', raiz, clips, alpha); if (bf) itens.push(bf);
+      let fc = clips;
+      if (el !== document.body && (/hidden|clip|auto|scroll/.test(cs.overflowX) || /hidden|clip|auto|scroll/.test(cs.overflowY))) {
+        const r = el.getBoundingClientRect(); if (r.width && r.height) fc = clips.concat([{ b: { x: r.left, y: r.top, w: r.width, h: r.height }, r: raios(cs, r.width, r.height) }]);
+      }
+      // os pseudo-elementos ficam presos no clip do próprio elemento
+      if (bf && fc !== clips) bf.clips = fc;
+      for (const f of el.children) andar(f, raiz, fc, alpha);
+      const af = ler(el, '::after', raiz, fc, alpha); if (af) itens.push(af);
+    };
+    andar(document.body, null, [], 1);
+    const bs = getComputedStyle(document.body), hs = getComputedStyle(R);
+    const cor = !transparente(bs.backgroundColor) ? bs.backgroundColor : !transparente(hs.backgroundColor) ? hs.backgroundColor : '#131b26';
+    fundo = { cor, camadas: bs.backgroundImage === 'none' ? [] : split(bs.backgroundImage).filter((g) => /gradient/.test(g)), alt: Math.max(innerHeight, R.scrollHeight), sy: scrollY };
+    R.classList.add('sx');
+    // canvas próprio pra quem fica preso na tela (busca, botão de topo, painel de detalhes)
+    raizes.forEach((v, el) => { if (!novas.has(el)) { const c = el.querySelector(':scope > canvas.sx-l'); if (c) c.remove(); } });
+    raizes = new Map();
+    novas.forEach((pos, el) => {
+      if (!itens.some((i) => i.raiz === el)) return;
+      let c = el.querySelector(':scope > canvas.sx-l');
+      if (!c) { c = document.createElement('canvas'); c.className = 'sx-l'; el.prepend(c); }
+      if (!el.classList.contains('sx-camada')) el.classList.add('sx-camada');
+      raizes.set(el, { pos, c });
+    });
+    sujo = false; pedir();
+  }
+
+  // ---------- desenho ----------
+  function pintar(c, it, ox, oy, cs) {
+    const b = it.b; let x = b.x + ox, y = b.y + oy; const w = b.w, h = b.h;
+    c.save();
+    c.globalAlpha = Math.max(0, Math.min(1, it.alpha * (it.ps || it.anim ? parseFloat(cs.opacity) : 1)));
+    if (it.ps && cs.transform && cs.transform !== 'none') { const m = cs.transform.match(/matrix\(([^)]+)\)/); if (m) { const v = m[1].split(',').map(parseFloat); x += v[4]; y += v[5]; } }
+    for (const cl of it.clips) { forma(c, cl.b.x + ox, cl.b.y + oy, cl.b.w, cl.b.h, cl.r); c.clip(); }
+    const r = raios(cs, w, h);
+    const mk = cs.maskImage && cs.maskImage !== 'none' ? cs.maskImage : cs.webkitMaskImage;
+    if (mk && /radial-gradient/.test(mk)) { const m = mk.match(/0\)\s*([\d.]+)%/); if (m) { const ri = Math.hypot(w / 2, h / 2) * parseFloat(m[1]) / 100; c.beginPath(); c.rect(x - 2, y - 2, w + 4, h + 4); c.arc(x + w / 2, y + h / 2, ri, 0, Math.PI * 2, true); c.clip('evenodd'); } }
+    if (it.img) {
+      const im = it.el;
+      if (im.complete && im.naturalWidth) {
+        forma(c, x, y, w, h, r); c.clip();
+        const iw = im.naturalWidth, ih = im.naturalHeight; let dw = w, dh = h;
+        if (cs.objectFit === 'cover' || cs.objectFit === 'contain') { const s = cs.objectFit === 'cover' ? Math.max(w / iw, h / ih) : Math.min(w / iw, h / ih); dw = iw * s; dh = ih * s; }
+        try { c.drawImage(im, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh); } catch (e) {}
+      }
+      c.restore(); return;
+    }
+    const [bt, br, bb, bl] = it.bw;
+    const pl = parseFloat(cs.paddingLeft) || 0, pt = parseFloat(cs.paddingTop) || 0, pr = parseFloat(cs.paddingRight) || 0, pb = parseFloat(cs.paddingBottom) || 0;
+    const cx = { 'border-box': [x, y, w, h], 'padding-box': [x + bl, y + bt, w - bl - br, h - bt - bb], 'content-box': [x + bl + pl, y + bt + pt, w - bl - br - pl - pr, h - bt - bb - pt - pb] };
+    const rIn = r.map((v) => Math.max(0, v - Math.max(bl, bt)));
+    const clipL = split(cs.backgroundClip), origL = split(cs.backgroundOrigin), sizeL = split(cs.backgroundSize), posL = split(cs.backgroundPosition), repL = split(cs.backgroundRepeat);
+    const imgs = cs.backgroundImage === 'none' ? [] : split(cs.backgroundImage);
+    const de = (l, i) => l.length ? l[i % l.length] : '';
+    if (!transparente(cs.backgroundColor)) {
+      const cb = de(clipL, Math.max(0, imgs.length - 1)); if (cb !== 'text') { const k = cx[cb] || cx['border-box']; forma(c, k[0], k[1], k[2], k[3], cb === 'border-box' || !cb ? r : rIn); c.fillStyle = cs.backgroundColor; c.fill(); }
+    }
+    for (let i = imgs.length - 1; i >= 0; i--) {
+      const im = imgs[i], cb = de(clipL, i); if (cb === 'text') continue;
+      const k = cx[cb] || cx['border-box'], o = cx[de(origL, i)] || cx['padding-box'];
+      const sz = (de(sizeL, i) || 'auto').split(/\s+/), ps = (de(posL, i) || '0% 0%').split(/\s+/), rp = de(repL, i) || 'repeat';
+      let tw, th, fonte = null;
+      if (/^url\(/.test(im)) {
+        fonte = imagem(im.slice(4, -1).replace(/^["']|["']$/g, '')); if (!fonte) continue;
+        const iw = fonte.naturalWidth || 24, ih = fonte.naturalHeight || 24;
+        if (sz[0] === 'contain' || sz[0] === 'cover') { const s = sz[0] === 'cover' ? Math.max(o[2] / iw, o[3] / ih) : Math.min(o[2] / iw, o[3] / ih); tw = iw * s; th = ih * s; }
+        else { tw = sz[0] === 'auto' ? null : px(sz[0], o[2]); th = (sz[1] || 'auto') === 'auto' ? null : px(sz[1], o[3]); if (tw == null && th == null) { tw = iw; th = ih; } else if (tw == null) tw = th * iw / ih; else if (th == null) th = tw * ih / iw; }
+      } else if (sz[0] === 'auto' || sz[0] === 'cover' || sz[0] === 'contain') { tw = o[2]; th = o[3]; }
+      else { tw = px(sz[0], o[2]); th = (sz[1] || 'auto') === 'auto' ? o[3] : px(sz[1], o[3]); }
+      if (!(tw > 0.5 && th > 0.5)) continue;
+      const bx = o[0] + (ps[0].endsWith('%') ? (o[2] - tw) * parseFloat(ps[0]) / 100 : (parseFloat(ps[0]) || 0));
+      const p1 = ps[1] || '50%', by = o[1] + (p1.endsWith('%') ? (o[3] - th) * parseFloat(p1) / 100 : (parseFloat(p1) || 0));
+      const rx = rp === 'repeat' || rp === 'repeat-x' || /^(repeat|space|round)\s/.test(rp) || rp === 'space' || rp === 'round';
+      const ry = rp === 'repeat' || rp === 'repeat-y' || /\s(repeat|space|round)$/.test(rp) || rp === 'space' || rp === 'round';
+      c.save(); forma(c, k[0], k[1], k[2], k[3], cb === 'border-box' || !cb ? r : rIn); c.clip();
+      const t = fonte || tile(im, tw, th);
+      const x0 = rx ? bx - Math.ceil((bx - k[0]) / tw) * tw : bx, y0 = ry ? by - Math.ceil((by - k[1]) / th) * th : by;
+      let n = 0;
+      for (let yy = y0; yy < (ry ? k[1] + k[3] : y0 + 0.1) && n < 400; yy += th) for (let xx = x0; xx < (rx ? k[0] + k[2] : x0 + 0.1) && n < 400; xx += tw, n++) c.drawImage(t, xx, yy, tw, th);
+      c.restore();
+    }
+    if (it.bcor) {
+      const uni = it.bw.every((v) => v === bt) && it.bcor.every((v) => v === it.bcor[0]);
+      if (uni) { c.lineWidth = bt; c.strokeStyle = it.bcor[0]; forma(c, x + bt / 2, y + bt / 2, w - bt, h - bt, r.map((v) => Math.max(0, v - bt / 2))); c.stroke(); }
+      else { const [ct, cr, cb2, cl] = it.bcor; if (bt && !transparente(ct)) { c.fillStyle = ct; c.fillRect(x, y, w, bt); } if (bb && !transparente(cb2)) { c.fillStyle = cb2; c.fillRect(x, y + h - bb, w, bb); } if (bl && !transparente(cl)) { c.fillStyle = cl; c.fillRect(x, y, bl, h); } if (br && !transparente(cr)) { c.fillStyle = cr; c.fillRect(x + w - br, y, br, h); } }
+    }
+    c.restore();
+  }
+  function estilo(it) {
+    if (!it.anim) return it.cs;
+    const v = getComputedStyle(it.el, it.ps), s = Object.assign({}, it.cs); for (const k of VIVOS) s[k] = v[k]; return s;
+  }
+
+  let pend = false, anima = false, tAnim = 0;
+  function pedir() { if (!pend) { pend = true; requestAnimationFrame(quadro); } }
+  function quadro() {
+    pend = false;
+    if (sujo) { coletar(); return; }
+    const d = D(), W = cv.clientWidth, H = cv.clientHeight;
+    if (cv.width !== Math.round(W * d) || cv.height !== Math.round(H * d)) { cv.width = Math.round(W * d); cv.height = Math.round(H * d); }
+    ctx.setTransform(d, 0, 0, d, 0, 0); ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = fundo.cor; ctx.fillRect(0, 0, W, H);
+    for (const g of fundo.camadas) { ctx.save(); ctx.translate(0, -scrollY); gradiente(ctx, g, W, fundo.alt); ctx.restore(); }
+    anima = false;
+    const porRaiz = new Map();
+    for (const it of itens) {
+      if (it.raiz) { (porRaiz.get(it.raiz) || porRaiz.set(it.raiz, []).get(it.raiz)).push(it); continue; }
+      const ox = it.sx - scrollX, oy = it.sy - scrollY;
+      if (it.b.y + oy > H + 40 || it.b.y + it.b.h + oy < -40) continue;
+      if (it.anim) anima = true;
+      pintar(ctx, it, ox, oy, estilo(it));
+    }
+    raizes.forEach(({ pos, c }, el) => {
+      const lst = porRaiz.get(el); if (!lst) return;
+      const r = el.getBoundingClientRect(); if (!r.width || !r.height) return;
+      if (c.width !== Math.round(r.width * d) || c.height !== Math.round(r.height * d)) { c.width = Math.round(r.width * d); c.height = Math.round(r.height * d); }
+      const k = c.getContext('2d'); k.setTransform(d, 0, 0, d, 0, 0); k.clearRect(0, 0, r.width, r.height);
+      for (const it of lst) { if (it.anim) anima = true; pintar(k, it, -pos.x, -pos.y, estilo(it)); }
+    });
+    if (anima) { clearTimeout(tAnim); tAnim = setTimeout(pedir, 33); }   // ~30 quadros/s enquanto houver animação na tela
+  }
+
+  // ---------- quando recoletar ----------
+  let tmr = 0; const adiar = () => { clearTimeout(tmr); tmr = setTimeout(() => { sujo = true; pedir(); }, 120); };
+  const nosso = (n) => n.nodeType === 1 && (n.classList.contains('sx-c') || n.classList.contains('sx-l'));
+  new MutationObserver((ms) => {
+    for (const m of ms) {
+      if (nosso(m.target)) continue;
+      if (m.type === 'childList' && [...m.addedNodes, ...m.removedNodes].every(nosso)) continue;
+      if (m.type === 'attributes' && m.attributeName === 'class' && (m.oldValue || '').replace(/\s*sx-camada/, '') === (m.target.getAttribute('class') || '').replace(/\s*sx-camada/, '')) continue;
+      adiar(); return;
+    }
+  }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeOldValue: true, attributeFilter: ['class', 'style', 'hidden', 'open', 'aria-selected', 'src'] });
+  addEventListener('resize', adiar);
+  addEventListener('scroll', (e) => { if (e.target === document || e.target === R) pedir(); else adiar(); }, { capture: true, passive: true });
+  document.addEventListener('load', (e) => { if (e.target.tagName === 'IMG') adiar(); }, true);
+  document.addEventListener('error', (e) => { if (e.target.tagName === 'IMG') adiar(); }, true);
+  if (document.fonts) document.fonts.ready.then(adiar);
+  addEventListener('load', adiar);
+  adiar();
+})();
+</script>
 </body>
 </html>
