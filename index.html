@@ -1672,7 +1672,8 @@ footer{color:var(--dim2)}
 </style>
 <script>
 (function () {
-  if (!/SamsungBrowser/i.test(navigator.userAgent) && !/[?&]pintar\b/.test(location.search)) return;
+  const MEDIR = /[?&]medir\b/.test(location.search);
+  if (!/SamsungBrowser/i.test(navigator.userAgent) && !/[?&]pintar\b/.test(location.search) && !MEDIR) return;
   const R = document.documentElement, D = () => Math.min(2, window.devicePixelRatio || 1);
   R.classList.add('sxon');
   const cvS = document.createElement('canvas'); cvS.id = 'sxPintor'; cvS.className = 'sx-c';
@@ -1770,7 +1771,7 @@ footer{color:var(--dim2)}
     if (!img && cs.backgroundImage === 'none' && transparente(cs.backgroundColor) && !borda) return null;
     let off = null;
     if (ps) { const r = el.getBoundingClientRect(); off = deslocPseudo(el, cs, r); if (!off) return null; }
-    return { el, ps, cs: congela(cs), anim: cs.animationName !== 'none', off, raiz, clips, alpha, bw, bcor: borda ? bcor : null, img, b: null };
+    return { el, ps, cs: congela(cs), anim: cs.animationName !== 'none' && /infinite/.test(cs.animationIterationCount), off, raiz, clips, alpha, bw, bcor: borda ? bcor : null, img, b: null };
   }
   const temClip = (cs) => /hidden|clip|auto|scroll/.test(cs.overflowX) || /hidden|clip|auto|scroll/.test(cs.overflowY);
   const preso = (el, cs) => el !== document.body && (cs.position === 'fixed' || cs.position === 'sticky');
@@ -1938,26 +1939,30 @@ footer{color:var(--dim2)}
   const precisa = { est: true, din: true, coleta: 'tudo', partes: new Set() };
   let pend = false, tAnim = 0;
   function pedir() { if (!pend) { pend = true; requestAnimationFrame(quadro); } }
+  const M = { q: 0, t0: performance.now(), col: 0, est: 0, din: 0, n: 0 };
   function quadro() {
-    pend = false;
+    pend = false; const tq = performance.now();
     if (precisa.coleta === 'tudo') { precisa.coleta = null; precisa.partes.clear(); coletarTudo(); }
     else if (precisa.partes.size) { const p = new Set(precisa.partes); precisa.partes.clear(); coletarPartes(p); }
     else if (precisa.medir) { precisa.medir = false; medir(); }
+    const tc = performance.now(); if (tc - tq > 1) M.col = Math.max(M.col * 0.8, tc - tq);
     if (!fundo) return;
     let anima = false;
     if (precisa.est) {
-      precisa.est = false;
+      precisa.est = false; const te = performance.now();
       const [k, W, H] = ajusta(cvS);
       k.fillStyle = fundo.cor; k.fillRect(0, 0, W, H);
       for (const g of fundo.camadas) { k.save(); k.translate(0, -scrollY); gradiente(k, g, W, fundo.alt); k.restore(); }
       for (const it of itens) { if (it.raiz || it.dyn) continue; const ox = it.sx - scrollX, oy = it.sy - scrollY; if (visivel(it, oy, H)) pintar(k, it, ox, oy, it.cs); }
-      raizes.forEach((v) => { v.sujo = true; });
+      raizes.forEach((v) => { v.sujo = true; }); M.est = M.est * 0.8 + (performance.now() - te) * 0.2;
     }
     if (precisa.din) {
-      precisa.din = false;
+      precisa.din = false; const td = performance.now();
       const [k, W, H] = ajusta(cvA);
       for (const it of itens) { if (it.raiz || !it.dyn) continue; const ox = it.sx - scrollX, oy = it.sy - scrollY; if (!visivel(it, oy, H)) continue; if (it.anim) anima = true; pintar(k, it, ox, oy, estilo(it)); }
+      M.din = M.din * 0.8 + (performance.now() - td) * 0.2;
     }
+    M.q++;
     raizes.forEach((v, el) => {
       const lst = itens.filter((i) => i.raiz === el); if (!lst.length || !v.pos) return;
       const dyn = lst.some((i) => i.anim); if (!v.sujo && !dyn) return; v.sujo = false;
@@ -1998,6 +2003,19 @@ footer{color:var(--dim2)}
   document.addEventListener('load', (e) => { if (e.target.tagName === 'IMG') { precisa.partes.add(e.target); pedir(); } }, true);
   document.addEventListener('error', (e) => { if (e.target.tagName === 'IMG') { precisa.medir = true; pedir(); } }, true);
   if (/[?&]pintar\b/.test(location.search)) window.__sx = () => ({ itens, raizes });
+  if (MEDIR) {
+    const box = document.createElement('div'); box.className = 'sx-c sx-ler';
+    box.style.cssText = 'position:fixed;left:6px;bottom:6px;z-index:9999;font:11px/1.35 monospace;color:#fff;background:#000;padding:6px 8px;border-radius:4px;pointer-events:none;white-space:pre';
+    document.body.appendChild(box);
+    let fr = 0; const conta = () => { fr++; requestAnimationFrame(conta); }; requestAnimationFrame(conta);
+    setInterval(() => {
+      const dt = (performance.now() - M.t0) / 1000; M.t0 = performance.now();
+      box.textContent = 'pintor v3 | itens ' + itens.length + ' (animados ' + itens.filter((i) => i.anim).length + ')\n' +
+        'tela ' + Math.round(fr / dt) + ' fps | pintor ' + Math.round(M.q / dt) + '/s\n' +
+        'leitura ' + M.col.toFixed(0) + ' ms | fixo ' + M.est.toFixed(1) + ' ms | anim ' + M.din.toFixed(1) + ' ms';
+      fr = 0; M.q = 0;
+    }, 1000);
+  }
   pedir();
 })();
 </script>
