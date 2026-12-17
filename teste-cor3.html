@@ -1,0 +1,41 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>teste 3</title>
+<style>
+html,body{margin:0;background:transparent}
+body{color:#dcdedf;font:14px Roboto,sans-serif;padding:10px;position:relative}
+#fundo{position:fixed;inset:0;width:100vw;height:100vh;z-index:-2;display:block}
+.card{position:relative;padding:14px;margin:12px 0;border-radius:4px;overflow:hidden}
+.card > canvas.bgc{position:absolute;inset:0;width:100%;height:100%;z-index:-1;display:block}
+.card{isolation:isolate}
+h3{margin:0 0 8px;font-size:13px;letter-spacing:.05em;color:#8f98a0;font-weight:500}
+.t1{color:#dcdedf}.t2{color:#8f98a0}.t3{color:#66c0f4}.t4{color:#c7d5e0;font-weight:700}
+.bar{position:relative;height:14px;margin:8px 0;overflow:hidden;border-radius:2px;width:80%}
+.bar canvas{position:absolute;left:0;top:0;height:100%;width:200%;animation:anda 3s linear infinite;display:block}
+@keyframes anda{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.cmp{display:flex;gap:6px;margin-top:8px}.cmp div,.cmp canvas{width:60px;height:24px;display:block}
+.btn{display:inline-block;padding:8px 14px;color:#fff;position:relative;border-radius:2px;overflow:hidden;isolation:isolate;margin-right:6px}
+</style></head><body>
+<canvas id="fundo"></canvas>
+<div class="card" data-bg="rgba(9,14,19,.55)"><h3>CARD EM CANVAS</h3>
+<div class="t1">Texto normal #dcdedf — Like a Dragon: Infinite Wealth</div>
+<div class="t2">Texto apagado #8f98a0 — 202h 06min</div>
+<div class="t3">Texto azul #66c0f4 — clique</div>
+<div class="t4">Texto prata negrito #c7d5e0</div>
+<div class="bar"><canvas data-g="plat"></canvas></div>
+<div class="bar"><canvas data-g="azul"></canvas></div>
+<span class="btn" data-bg="#126cad">Botão azul</span><span class="btn" data-bg="#5c7e10">Verde</span>
+</div>
+<div class="card" style="background:rgba(9,14,19,.55)"><h3>CARD CSS NORMAL (comparação)</h3>
+<div class="t1">Texto normal #dcdedf</div><div class="t2">Texto apagado #8f98a0</div><div class="t3">Texto azul #66c0f4</div>
+<div class="bar" style="background:linear-gradient(90deg,#126cad,#66c0f4)"></div>
+</div>
+<div class="card" data-bg="rgba(9,14,19,.55)"><h3>REFERÊNCIA (CANVAS)</h3><div class="cmp" id="ref"></div></div>
+<script>
+const D=devicePixelRatio||1;
+function fit(c){const r=c.getBoundingClientRect();c.width=Math.max(1,Math.round(r.width*D));c.height=Math.max(1,Math.round(r.height*D));return c.getContext('2d')}
+function fundo(){const c=document.getElementById('fundo'),x=fit(c),h=c.height;const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#1d3040');g.addColorStop(Math.min(1,180*D/h),'#152431');g.addColorStop(Math.min(1,520*D/h),'#131b26');g.addColorStop(1,'#0f141a');x.fillStyle=g;x.fillRect(0,0,c.width,h)}
+function cards(){document.querySelectorAll('[data-bg]').forEach(el=>{let c=el.querySelector(':scope>canvas.bgc');if(!c){c=document.createElement('canvas');c.className='bgc';c.style.cssText='position:absolute;inset:0;width:100%;height:100%;z-index:-1;display:block';el.prepend(c)}const x=fit(c);x.fillStyle=el.dataset.bg;x.fillRect(0,0,c.width,c.height)})}
+function barras(){document.querySelectorAll('canvas[data-g]').forEach(c=>{const x=fit(c),w=c.width,h=c.height,g=x.createLinearGradient(0,0,w,0);const cs=c.dataset.g==='plat'?['#8a96a3','#e8eef3','#8a96a3','#e8eef3','#8a96a3']:['#0b477d','#126cad','#66c0f4','#126cad','#0b477d'];cs.forEach((k,i)=>g.addColorStop(i/(cs.length-1),k));x.fillStyle=g;x.fillRect(0,0,w,h)})}
+function ref(){const r=document.getElementById('ref');['#dcdedf','#8f98a0','#66c0f4','#c7d5e0','#126cad'].forEach(k=>{const c=document.createElement('canvas');r.appendChild(c);const x=fit(c);x.fillStyle=k;x.fillRect(0,0,c.width,c.height)})}
+function tudo(){fundo();cards();barras()}
+tudo();ref();addEventListener('resize',tudo);
+</script></body></html>
