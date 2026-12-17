@@ -1661,23 +1661,23 @@ footer{color:var(--dim2)}
      conteúdo, e o CSS deles fica transparente. Nos outros navegadores nada disso roda. Teste: ?pintar -->
 <style>
   html.sx, html.sx body{background:transparent!important}
-  html.sx body *:not(#sx_#sx_), html.sx body *:not(#sx_#sx_)::before, html.sx body *:not(#sx_#sx_)::after{background-color:transparent!important;background-image:none!important;box-shadow:none!important;border-color:transparent!important}
-  html.sx body img:not(#sx_#sx_){opacity:0!important}
+  html.sx body *:not(#sx_#sx_):not(.sx-ler, .sx-ler *), html.sx body *:not(#sx_#sx_):not(.sx-ler, .sx-ler *)::before, html.sx body *:not(#sx_#sx_):not(.sx-ler, .sx-ler *)::after{background-color:transparent!important;background-image:none!important;box-shadow:none!important;border-color:transparent!important}
+  html.sx body img:not(#sx_#sx_):not(.sx-ler, .sx-ler *){opacity:0!important}
   html.sx .nm:not(#sx_#sx_){-webkit-text-fill-color:#eef1f6!important;color:#eef1f6!important}
   html.sx .sx-camada{isolation:isolate}
   html.sx :has(> img) > .mono-i{visibility:hidden}
   html.sxon *, html.sxon *::before, html.sxon *::after{transition:none!important}
-  #sxPintor{position:fixed;left:0;top:0;width:100vw;height:100lvh;z-index:-1;pointer-events:none;display:block}
+  #sxPintor,#sxAnim{position:fixed;left:0;top:0;width:100vw;height:100lvh;z-index:-1;pointer-events:none;display:block}
   canvas.sx-l{position:absolute;left:0;top:0;width:100%;height:100%;z-index:-1;pointer-events:none;display:block}
 </style>
 <script>
 (function () {
   if (!/SamsungBrowser/i.test(navigator.userAgent) && !/[?&]pintar\b/.test(location.search)) return;
-  const R = document.documentElement, D = () => Math.min(3, window.devicePixelRatio || 1);
+  const R = document.documentElement, D = () => Math.min(2, window.devicePixelRatio || 1);
   R.classList.add('sxon');
-  const cv = document.createElement('canvas'); cv.id = 'sxPintor'; cv.className = 'sx-c';
-  document.body.prepend(cv);
-  const ctx = cv.getContext('2d');
+  const cvS = document.createElement('canvas'); cvS.id = 'sxPintor'; cvS.className = 'sx-c';
+  const cvA = document.createElement('canvas'); cvA.id = 'sxAnim'; cvA.className = 'sx-c';
+  document.body.prepend(cvS, cvA);
   const PROPS = ['backgroundImage', 'backgroundColor', 'backgroundSize', 'backgroundPosition', 'backgroundRepeat', 'backgroundClip', 'backgroundOrigin', 'opacity', 'transform',
     'borderTopLeftRadius', 'borderTopRightRadius', 'borderBottomRightRadius', 'borderBottomLeftRadius', 'maskImage', 'webkitMaskImage', 'objectFit',
     'paddingLeft', 'paddingTop', 'paddingRight', 'paddingBottom'];
@@ -1691,7 +1691,7 @@ footer{color:var(--dim2)}
   function imagem(url) { let im = imgCache.get(url); if (!im) { im = new Image(); im.onload = pedir; im.src = url; imgCache.set(url, im); } return im.complete && im.naturalWidth ? im : null; }
 
   function stops(lista, comp) {
-    const st = lista.map((t) => { const m = t.match(/^(rgba?\([^)]*\)|#[0-9a-f]+|[a-z]+)\s*(.*)$/i); if (!m) return null; const ps = m[2] ? m[2].split(/\s+/) : []; return { c: m[1], p: ps.map((x) => x.endsWith('deg') ? parseFloat(x) / 360 : x.endsWith('%') ? parseFloat(x) / 100 : parseFloat(x) / comp) }; }).filter(Boolean);
+    const st = lista.map((t) => { const m = t.match(/^([a-z-]+\([^)]*\)|#[0-9a-f]+|[a-z]+)\s*(.*)$/i); if (!m) return null; const ps = m[2] ? m[2].split(/\s+/) : []; return { c: m[1], p: ps.map((x) => x.endsWith('deg') ? parseFloat(x) / 360 : x.endsWith('%') ? parseFloat(x) / 100 : parseFloat(x) / comp) }; }).filter(Boolean);
     const fl = []; st.forEach((s) => { if (!s.p.length) fl.push({ c: s.c, p: null }); else s.p.forEach((p) => fl.push({ c: s.c, p })); });
     if (!fl.length) return fl;
     if (fl[0].p == null) fl[0].p = 0; if (fl[fl.length - 1].p == null) fl[fl.length - 1].p = 1;
@@ -1699,7 +1699,7 @@ footer{color:var(--dim2)}
     for (let i = 0; i < fl.length; i++) if (fl[i].p == null) { let j = i; while (fl[j].p == null) j++; const a = fl[i - 1].p, b = fl[j].p; for (let k = i; k < j; k++) fl[k].p = a + (b - a) * (k - i + 1) / (j - i + 1); i = j; }
     return fl;
   }
-  function addStops(g, fl) { fl.forEach((s) => g.addColorStop(Math.min(1, Math.max(0, s.p)), s.c)); }
+  function addStops(g, fl) { fl.forEach((s) => { if (isFinite(s.p)) try { g.addColorStop(Math.min(1, Math.max(0, s.p)), s.c); } catch (e) {} }); }
 
   function gradiente(c, img, w, h) {
     const tipo = img.slice(0, img.indexOf('(')), corpo = img.slice(img.indexOf('(') + 1, img.lastIndexOf(')'));
@@ -1712,13 +1712,13 @@ footer{color:var(--dim2)}
       const g = c.createLinearGradient(w / 2 - dx * L / 2, h / 2 - dy * L / 2, w / 2 + dx * L / 2, h / 2 + dy * L / 2);
       const fl = stops(partes, L || 1); if (!fl.length) return;
       // stops fora de 0..1 (px além do tamanho): estica a linha
-      const lo = Math.min(0, fl[0].p), hi = Math.max(1, fl[fl.length - 1].p);
-      if (lo < 0 || hi > 1) { const g2 = c.createLinearGradient(w / 2 - dx * L / 2 + dx * L * lo, h / 2 - dy * L / 2 + dy * L * lo, w / 2 - dx * L / 2 + dx * L * hi, h / 2 - dy * L / 2 + dy * L * hi); fl.forEach((s) => g2.addColorStop((s.p - lo) / (hi - lo), s.c)); c.fillStyle = g2; }
+      const lo = Math.min(0, fl[0].p), hi = Math.max(1, fl[fl.length - 1].p); if (!isFinite(lo) || !isFinite(hi)) { window.__sxErro = img; return; }
+      if (lo < 0 || hi > 1) { const g2 = c.createLinearGradient(w / 2 - dx * L / 2 + dx * L * lo, h / 2 - dy * L / 2 + dy * L * lo, w / 2 - dx * L / 2 + dx * L * hi, h / 2 - dy * L / 2 + dy * L * hi); fl.forEach((s) => { if (isFinite(s.p)) g2.addColorStop((s.p - lo) / (hi - lo), s.c); }); c.fillStyle = g2; }
       else { addStops(g, fl); c.fillStyle = g; }
       c.fillRect(0, 0, w, h);
     } else if (/radial-gradient/.test(tipo)) {
       let cx = w / 2, cy = h / 2, raio = null, p0 = partes[0];
-      if (!/^(rgba?\(|#)/.test(p0)) {
+      if (!/^([a-z-]+\(|#)/.test(p0) || /^(circle|ellipse|closest|farthest)/.test(p0)) {
         partes = partes.slice(1);
         const at = p0.split(/\bat\b/); if (at[1]) { const q = at[1].trim().split(/\s+/); cx = px(q[0], w); cy = px(q[1] || '50%', h); }
         const ln = at[0].match(/(-?[\d.]+)px/); if (ln) raio = parseFloat(ln[1]);
@@ -1746,16 +1746,17 @@ footer{color:var(--dim2)}
   function forma(c, x, y, w, h, r) { c.beginPath(); if (r && r.some((v) => v > 0) && c.roundRect) c.roundRect(x, y, Math.max(0, w), Math.max(0, h), r); else c.rect(x, y, w, h); }
   const congela = (cs) => { const s = {}; for (const k of PROPS) s[k] = cs[k]; return s; };
 
-  // ---------- coleta: lê o CSS original (modo sx desligado por um instante) ----------
-  let itens = [], raizes = new Map(), sujo = true, fundo = null;
-  function caixaPseudo(el, cs, r) {
+  // ---------- coleta: lê o CSS original (o modo sx é suspenso só no pedaço lido) ----------
+  // item = um fundo a pintar (elemento, ::before ou ::after), em ordem de pintura
+  let itens = [], raizes = new Map(), fundo = null;
+  function deslocPseudo(el, cs, r) {
     if (cs.position !== 'absolute' && cs.position !== 'fixed') return null;
     const pcs = getComputedStyle(el), w = parseFloat(cs.width), h = parseFloat(cs.height); if (!(w > 0 && h > 0)) return null;
     const bl = parseFloat(pcs.borderLeftWidth) || 0, bt = parseFloat(pcs.borderTopWidth) || 0, brw = parseFloat(pcs.borderRightWidth) || 0, bbw = parseFloat(pcs.borderBottomWidth) || 0;
-    let x = r.left + bl + (parseFloat(cs.left) || 0), y = r.top + bt + (parseFloat(cs.top) || 0);
-    if (cs.left === 'auto' && cs.right !== 'auto') x = r.right - brw - parseFloat(cs.right) - w;
-    if (cs.top === 'auto' && cs.bottom !== 'auto') y = r.bottom - bbw - parseFloat(cs.bottom) - h;
-    return { x, y, w, h };
+    let dx = bl + (parseFloat(cs.left) || 0), dy = bt + (parseFloat(cs.top) || 0);
+    if (cs.left === 'auto' && cs.right !== 'auto') dx = r.width - brw - parseFloat(cs.right) - w;
+    if (cs.top === 'auto' && cs.bottom !== 'auto') dy = r.height - bbw - parseFloat(cs.bottom) - h;
+    return { dx, dy, w, h };
   }
   function ler(el, ps, raiz, clips, alpha) {
     const cs = getComputedStyle(el, ps);
@@ -1767,52 +1768,106 @@ footer{color:var(--dim2)}
     const bcor = lados.map((s) => cs['border' + s + 'Color']);
     const borda = bw.some((v, i) => v > 0 && !transparente(bcor[i]));
     if (!img && cs.backgroundImage === 'none' && transparente(cs.backgroundColor) && !borda) return null;
-    const r = el.getBoundingClientRect(); if (!r.width || !r.height) return null;
-    const b = ps ? caixaPseudo(el, cs, r) : { x: r.left, y: r.top, w: r.width, h: r.height }; if (!b) return null;
-    return { el, ps, cs: congela(cs), anim: cs.animationName !== 'none', b, raiz, clips, alpha, bw, bcor: borda ? bcor : null, img, sx: scrollX, sy: scrollY };
+    let off = null;
+    if (ps) { const r = el.getBoundingClientRect(); off = deslocPseudo(el, cs, r); if (!off) return null; }
+    return { el, ps, cs: congela(cs), anim: cs.animationName !== 'none', off, raiz, clips, alpha, bw, bcor: borda ? bcor : null, img, b: null };
   }
-  function coletar() {
+  const temClip = (cs) => /hidden|clip|auto|scroll/.test(cs.overflowX) || /hidden|clip|auto|scroll/.test(cs.overflowY);
+  const preso = (el, cs) => el !== document.body && (cs.position === 'fixed' || cs.position === 'sticky');
+  function andar(el, raiz, clips, alpha, out, novas) {
+    if (el.classList.contains('sx-c') || el.classList.contains('sx-l')) return;
+    const cs = getComputedStyle(el);
+    if (cs.display === 'none') return;
+    if (preso(el, cs)) { raiz = el; clips = []; alpha = 1; novas.add(el); } else alpha *= parseFloat(cs.opacity);
+    if (alpha <= 0.01) return;
+    if (el !== document.body) { const it = ler(el, null, raiz, clips, alpha); if (it) out.push(it); }
+    const bf = ler(el, '::before', raiz, clips, alpha);
+    let fc = clips;
+    if (el !== document.body && temClip(cs)) fc = clips.concat([{ el, r: null, cs: { borderTopLeftRadius: cs.borderTopLeftRadius, borderTopRightRadius: cs.borderTopRightRadius, borderBottomRightRadius: cs.borderBottomRightRadius, borderBottomLeftRadius: cs.borderBottomLeftRadius } }]);
+    if (bf) { bf.clips = fc; out.push(bf); }
+    for (const f of el.children) andar(f, raiz, fc, alpha, out, novas);
+    const af = ler(el, '::after', raiz, fc, alpha); if (af) out.push(af);
+  }
+  // contexto (camada presa, recortes, opacidade) herdado dos ancestrais de um elemento
+  function contexto(el) {
+    const cad = []; for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) cad.unshift(p);
+    let raiz = null, clips = [], alpha = 1;
+    for (const p of cad) {
+      const cs = getComputedStyle(p);
+      if (preso(p, cs)) { raiz = p; clips = []; alpha = 1; } else alpha *= parseFloat(cs.opacity);
+      if (temClip(cs)) clips = clips.concat([{ el: p, r: null, cs: { borderTopLeftRadius: cs.borderTopLeftRadius, borderTopRightRadius: cs.borderTopRightRadius, borderBottomRightRadius: cs.borderBottomRightRadius, borderBottomLeftRadius: cs.borderBottomLeftRadius } }]);
+    }
+    return { raiz, clips, alpha };
+  }
+  // ordem de pintura: elemento < ::before < descendentes < ::after
+  const RK = { null: 0, '::before': 1, '::after': 2 };
+  function ordem(a, b) {
+    if (a.el === b.el) return RK[a.ps] - RK[b.ps];
+    if (a.el.contains(b.el)) return a.ps === '::after' ? 1 : -1;
+    if (b.el.contains(a.el)) return b.ps === '::after' ? -1 : 1;
+    return a.el.compareDocumentPosition(b.el) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
+  }
+  let camadasVistas = new Set();
+  function coletarTudo() {
     R.classList.remove('sx');
-    itens = []; const novas = new Map();
-    const andar = (el, raiz, clips, alpha) => {
-      if (el.classList.contains('sx-c') || el.classList.contains('sx-l')) return;
-      const cs = getComputedStyle(el);
-      if (cs.display === 'none') return;
-      if (el !== document.body && (cs.position === 'fixed' || cs.position === 'sticky')) {
-        const r = el.getBoundingClientRect(); raiz = el; clips = []; alpha = 1; novas.set(el, { x: r.left, y: r.top });
-      } else alpha *= parseFloat(cs.opacity);
-      if (alpha <= 0.01) return;
-      if (el !== document.body) { const it = ler(el, null, raiz, clips, alpha); if (it) itens.push(it); }
-      const bf = ler(el, '::before', raiz, clips, alpha); if (bf) itens.push(bf);
-      let fc = clips;
-      if (el !== document.body && (/hidden|clip|auto|scroll/.test(cs.overflowX) || /hidden|clip|auto|scroll/.test(cs.overflowY))) {
-        const r = el.getBoundingClientRect(); if (r.width && r.height) fc = clips.concat([{ b: { x: r.left, y: r.top, w: r.width, h: r.height }, r: raios(cs, r.width, r.height) }]);
-      }
-      // os pseudo-elementos ficam presos no clip do próprio elemento
-      if (bf && fc !== clips) bf.clips = fc;
-      for (const f of el.children) andar(f, raiz, fc, alpha);
-      const af = ler(el, '::after', raiz, fc, alpha); if (af) itens.push(af);
-    };
-    andar(document.body, null, [], 1);
+    const out = [], novas = new Set();
+    andar(document.body, null, [], 1, out, novas);
     const bs = getComputedStyle(document.body), hs = getComputedStyle(R);
     const cor = !transparente(bs.backgroundColor) ? bs.backgroundColor : !transparente(hs.backgroundColor) ? hs.backgroundColor : '#131b26';
-    fundo = { cor, camadas: bs.backgroundImage === 'none' ? [] : split(bs.backgroundImage).filter((g) => /gradient/.test(g)), alt: Math.max(innerHeight, R.scrollHeight), sy: scrollY };
+    fundo = { cor, camadas: bs.backgroundImage === 'none' ? [] : split(bs.backgroundImage).filter((g) => /gradient/.test(g)) };
     R.classList.add('sx');
-    // canvas próprio pra quem fica preso na tela (busca, botão de topo, painel de detalhes)
-    raizes.forEach((v, el) => { if (!novas.has(el)) { const c = el.querySelector(':scope > canvas.sx-l'); if (c) c.remove(); } });
-    raizes = new Map();
-    novas.forEach((pos, el) => {
-      if (!itens.some((i) => i.raiz === el)) return;
+    itens = out; camadasVistas = novas; finalizar();
+  }
+  function coletarPartes(raizesSujas) {
+    let lst = [...raizesSujas].filter((e) => e.isConnected && document.body.contains(e));
+    lst = lst.filter((e) => !lst.some((o) => o !== e && o.contains(e)));
+    if (!lst.length) return;
+    if (lst.includes(document.body)) return coletarTudo();
+    itens = itens.filter((it) => !lst.some((r) => r.contains(it.el)));
+    const out = [];
+    for (const r of lst) {
+      const c = contexto(r);
+      r.classList.add('sx-ler');
+      andar(r, c.raiz, c.clips, c.alpha, out, camadasVistas);
+      r.classList.remove('sx-ler');
+    }
+    itens = itens.concat(out).sort(ordem);
+    finalizar();
+  }
+  function finalizar() {
+    // itens animados e o que fica dentro deles vão pra camada animada
+    const animEls = new Set(itens.filter((i) => i.anim).map((i) => i.el));
+    for (const it of itens) { let d = it.anim; if (!d) for (let p = it.ps ? it.el : it.el.parentElement; p && !d; p = p.parentElement) if (animEls.has(p)) d = true; it.dyn = d; }
+    // canvas próprio pra quem fica preso na tela (busca, botão de topo, painel)
+    const usadas = new Set(itens.filter((i) => i.raiz).map((i) => i.raiz));
+    raizes.forEach((v, el) => { if (!usadas.has(el)) { v.c.remove(); raizes.delete(el); } });
+    usadas.forEach((el) => {
+      if (raizes.has(el)) return;
       let c = el.querySelector(':scope > canvas.sx-l');
       if (!c) { c = document.createElement('canvas'); c.className = 'sx-l'; el.prepend(c); }
       if (!el.classList.contains('sx-camada')) el.classList.add('sx-camada');
-      raizes.set(el, { pos, c });
+      raizes.set(el, { c, pos: null });
     });
-    sujo = false; pedir();
+    medir();
+  }
+  // posições (barato): refeito a cada mudança de layout, sem reler estilos
+  function medir() {
+    const cache = new Map(), rect = (e) => { let r = cache.get(e); if (!r) { r = e.getBoundingClientRect(); cache.set(e, r); } return r; };
+    itens = itens.filter((it) => it.el.isConnected);
+    for (const it of itens) {
+      const r = rect(it.el);
+      it.b = !r.width && !r.height ? null : it.off ? { x: r.left + it.off.dx, y: r.top + it.off.dy, w: it.off.w, h: it.off.h } : { x: r.left, y: r.top, w: r.width, h: r.height };
+      it.sx = scrollX; it.sy = scrollY;
+      for (const cl of it.clips) { const q = rect(cl.el); cl.b = { x: q.left, y: q.top, w: q.width, h: q.height }; cl.r = raios(cl.cs, q.width, q.height); }
+    }
+    raizes.forEach((v, el) => { const q = rect(el); v.pos = { x: q.left, y: q.top }; });
+    fundo.alt = Math.max(innerHeight, R.scrollHeight);
+    precisa.est = precisa.din = true; pedir();
   }
 
   // ---------- desenho ----------
-  function pintar(c, it, ox, oy, cs) {
+  function pintar(c, it, ox, oy, cs) { try { pintar0(c, it, ox, oy, cs); } catch (e) { for (let i = 0; i < 6; i++) c.restore(); window.__sxErro = String(e); } }
+  function pintar0(c, it, ox, oy, cs) {
     const b = it.b; let x = b.x + ox, y = b.y + oy; const w = b.w, h = b.h;
     c.save();
     c.globalAlpha = Math.max(0, Math.min(1, it.alpha * (it.ps || it.anim ? parseFloat(cs.opacity) : 1)));
@@ -1876,54 +1931,74 @@ footer{color:var(--dim2)}
     if (!it.anim) return it.cs;
     const v = getComputedStyle(it.el, it.ps), s = Object.assign({}, it.cs); for (const k of VIVOS) s[k] = v[k]; return s;
   }
+  function ajusta(c) { const d = D(), W = c.clientWidth, H = c.clientHeight; if (c.width !== Math.round(W * d) || c.height !== Math.round(H * d)) { c.width = Math.round(W * d); c.height = Math.round(H * d); } const k = c.getContext('2d'); k.setTransform(d, 0, 0, d, 0, 0); k.clearRect(0, 0, W, H); return [k, W, H]; }
+  const visivel = (it, oy, H) => it.b && !(it.b.y + oy > H + 40 || it.b.y + it.b.h + oy < -40);
 
-  let pend = false, anima = false, tAnim = 0;
+  // ---------- laço: camada parada (só redesenha ao rolar/mudar) + camada animada (~20 quadros/s) ----------
+  const precisa = { est: true, din: true, coleta: 'tudo', partes: new Set() };
+  let pend = false, tAnim = 0;
   function pedir() { if (!pend) { pend = true; requestAnimationFrame(quadro); } }
   function quadro() {
     pend = false;
-    if (sujo) { coletar(); return; }
-    const d = D(), W = cv.clientWidth, H = cv.clientHeight;
-    if (cv.width !== Math.round(W * d) || cv.height !== Math.round(H * d)) { cv.width = Math.round(W * d); cv.height = Math.round(H * d); }
-    ctx.setTransform(d, 0, 0, d, 0, 0); ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = fundo.cor; ctx.fillRect(0, 0, W, H);
-    for (const g of fundo.camadas) { ctx.save(); ctx.translate(0, -scrollY); gradiente(ctx, g, W, fundo.alt); ctx.restore(); }
-    anima = false;
-    const porRaiz = new Map();
-    for (const it of itens) {
-      if (it.raiz) { (porRaiz.get(it.raiz) || porRaiz.set(it.raiz, []).get(it.raiz)).push(it); continue; }
-      const ox = it.sx - scrollX, oy = it.sy - scrollY;
-      if (it.b.y + oy > H + 40 || it.b.y + it.b.h + oy < -40) continue;
-      if (it.anim) anima = true;
-      pintar(ctx, it, ox, oy, estilo(it));
+    if (precisa.coleta === 'tudo') { precisa.coleta = null; precisa.partes.clear(); coletarTudo(); }
+    else if (precisa.partes.size) { const p = new Set(precisa.partes); precisa.partes.clear(); coletarPartes(p); }
+    else if (precisa.medir) { precisa.medir = false; medir(); }
+    if (!fundo) return;
+    let anima = false;
+    if (precisa.est) {
+      precisa.est = false;
+      const [k, W, H] = ajusta(cvS);
+      k.fillStyle = fundo.cor; k.fillRect(0, 0, W, H);
+      for (const g of fundo.camadas) { k.save(); k.translate(0, -scrollY); gradiente(k, g, W, fundo.alt); k.restore(); }
+      for (const it of itens) { if (it.raiz || it.dyn) continue; const ox = it.sx - scrollX, oy = it.sy - scrollY; if (visivel(it, oy, H)) pintar(k, it, ox, oy, it.cs); }
+      raizes.forEach((v) => { v.sujo = true; });
     }
-    raizes.forEach(({ pos, c }, el) => {
-      const lst = porRaiz.get(el); if (!lst) return;
-      const r = el.getBoundingClientRect(); if (!r.width || !r.height) return;
-      if (c.width !== Math.round(r.width * d) || c.height !== Math.round(r.height * d)) { c.width = Math.round(r.width * d); c.height = Math.round(r.height * d); }
-      const k = c.getContext('2d'); k.setTransform(d, 0, 0, d, 0, 0); k.clearRect(0, 0, r.width, r.height);
-      for (const it of lst) { if (it.anim) anima = true; pintar(k, it, -pos.x, -pos.y, estilo(it)); }
+    if (precisa.din) {
+      precisa.din = false;
+      const [k, W, H] = ajusta(cvA);
+      for (const it of itens) { if (it.raiz || !it.dyn) continue; const ox = it.sx - scrollX, oy = it.sy - scrollY; if (!visivel(it, oy, H)) continue; if (it.anim) anima = true; pintar(k, it, ox, oy, estilo(it)); }
+    }
+    raizes.forEach((v, el) => {
+      const lst = itens.filter((i) => i.raiz === el); if (!lst.length || !v.pos) return;
+      const dyn = lst.some((i) => i.anim); if (!v.sujo && !dyn) return; v.sujo = false;
+      const d = D(), w = el.clientWidth || el.getBoundingClientRect().width, h = el.clientHeight || el.getBoundingClientRect().height; if (!w || !h) return;
+      const c = v.c; if (c.width !== Math.round(w * d) || c.height !== Math.round(h * d)) { c.width = Math.round(w * d); c.height = Math.round(h * d); }
+      const k = c.getContext('2d'); k.setTransform(d, 0, 0, d, 0, 0); k.clearRect(0, 0, w, h);
+      for (const it of lst) { if (it.anim) anima = true; pintar(k, it, -v.pos.x + (it.sx - it.sx), -v.pos.y, estilo(it)); }
     });
-    if (anima) { clearTimeout(tAnim); tAnim = setTimeout(pedir, 33); }   // ~30 quadros/s enquanto houver animação na tela
+    if (anima) { clearTimeout(tAnim); tAnim = setTimeout(() => { precisa.din = true; pedir(); }, 50); }
   }
 
-  // ---------- quando recoletar ----------
-  let tmr = 0; const adiar = () => { clearTimeout(tmr); tmr = setTimeout(() => { sujo = true; pedir(); }, 120); };
+  // ---------- o que dispara releitura ----------
   const nosso = (n) => n.nodeType === 1 && (n.classList.contains('sx-c') || n.classList.contains('sx-l'));
+  const limpa = (v) => (v || '').split(/\s+/).filter((t) => t && !/^sx-/.test(t)).join(' ');
   new MutationObserver((ms) => {
+    let algo = false;
     for (const m of ms) {
       if (nosso(m.target)) continue;
-      if (m.type === 'childList' && [...m.addedNodes, ...m.removedNodes].every(nosso)) continue;
-      if (m.type === 'attributes' && m.attributeName === 'class' && (m.oldValue || '').replace(/\s*sx-camada/, '') === (m.target.getAttribute('class') || '').replace(/\s*sx-camada/, '')) continue;
-      adiar(); return;
+      if (m.type === 'childList') {
+        const ns = [...m.addedNodes].filter((n) => n.nodeType === 1 && !nosso(n));
+        ns.forEach((n) => precisa.partes.add(n));
+        if (ns.length || [...m.removedNodes].some((n) => n.nodeType === 1 && !nosso(n))) algo = true;
+        continue;
+      }
+      if (m.type === 'attributes') {
+        if (m.attributeName === 'class' && limpa(m.oldValue) === limpa(m.target.getAttribute('class'))) continue;
+        precisa.partes.add(m.target); algo = true; continue;
+      }
+      algo = true;   // texto mudou: só posições
     }
-  }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeOldValue: true, attributeFilter: ['class', 'style', 'hidden', 'open', 'aria-selected', 'src'] });
-  addEventListener('resize', adiar);
-  addEventListener('scroll', (e) => { if (e.target === document || e.target === R) pedir(); else adiar(); }, { capture: true, passive: true });
-  document.addEventListener('load', (e) => { if (e.target.tagName === 'IMG') adiar(); }, true);
-  document.addEventListener('error', (e) => { if (e.target.tagName === 'IMG') adiar(); }, true);
-  if (document.fonts) document.fonts.ready.then(adiar);
-  addEventListener('load', adiar);
-  adiar();
+    if (algo) { precisa.medir = true; pedir(); }
+  }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeOldValue: true, attributeFilter: ['class', 'style', 'hidden', 'open', 'aria-selected', 'src'] });
+  let tmr = 0; const tudo = () => { clearTimeout(tmr); tmr = setTimeout(() => { precisa.coleta = 'tudo'; pedir(); }, 150); };
+  addEventListener('resize', tudo);
+  if (document.fonts) document.fonts.ready.then(tudo);
+  addEventListener('load', tudo);
+  addEventListener('scroll', (e) => { if (e.target === document || e.target === R) { precisa.est = precisa.din = true; raizes.forEach((v) => { v.sujo = true; }); } else precisa.medir = true; pedir(); }, { capture: true, passive: true });
+  document.addEventListener('load', (e) => { if (e.target.tagName === 'IMG') { precisa.partes.add(e.target); pedir(); } }, true);
+  document.addEventListener('error', (e) => { if (e.target.tagName === 'IMG') { precisa.medir = true; pedir(); } }, true);
+  if (/[?&]pintar\b/.test(location.search)) window.__sx = () => ({ itens, raizes });
+  pedir();
 })();
 </script>
 </body>
