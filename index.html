@@ -491,6 +491,7 @@ if (window.LEITOR) document.documentElement.classList.add('leitor');
         <option value="nome">Nome (A–Z)</option>
         <option value="platina">Platinados primeiro</option>
       </select></div>
+    <div class="tabs lista-anos" id="listaAnos" role="tablist"></div>
     <div class="busca"><input type="search" id="busca" placeholder="Buscar jogo (todos os anos)" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="Buscar jogo"><span id="buscaInfo"></span></div>
     <div class="dica-lista">Clique no jogo para obter mais detalhes</div>
     <div class="tbl-wrap">
@@ -785,6 +786,7 @@ function renderComparison(){
 /* ============ RENDER: TABS ============ */
 function renderTabs(){
   const years=[...new Set(games.map(yearOf))].sort((a,b)=>a-b);
+  if(!window.__anoIni && years.length){window.__anoIni=1; scope=String(years[years.length-1]);}
   if(scope!=='all' && !years.includes(+scope)) scope='all';
   const tabs=[{s:'all',l:'Geral'},...years.map(y=>({s:String(y),l:String(y)}))];
   document.getElementById('tabs').innerHTML=tabs.map(t=>
@@ -805,9 +807,9 @@ function renderScope(){
   if(!list.length){['barlist','notaBars','monthBars','donutLeg','highlights','trophies'].forEach(i=>document.getElementById(i).innerHTML='');document.getElementById('donut').style.background='none';renderTable(list);return;}
 
   // hours ranking
-  const ranked=list.filter(g=>g.min!=null).sort((a,b)=>b.min-a.min).slice(0,15);
+  const ranked=list.filter(g=>g.min!=null).sort((a,b)=>b.min-a.min);
   const mxH=Math.max(1,...ranked.map(g=>g.min));
-  document.getElementById('rankTitle').textContent=`Horas por jogo · top ${ranked.length}`;
+  document.getElementById('rankTitle').textContent=`Horas por jogo · ${ranked.length} ${ranked.length===1?'jogo':'jogos'}`;
   document.getElementById('barlist').innerHTML=ranked.map(g=>`
     <div class="brow ${g.platinado?'plat':''}" data-id="${g.id}"><span class="nm" title="${esc(g.name)}">${g.platinado?'<span class="plat-inline" title="Platinado"></span>':''}${esc(g.name)}${all?` <span style="color:var(--dim2)">'${String(yearOf(g)).slice(2)}</span>`:''}</span>
     <div class="track"><div class="fill" data-w="${(g.min/mxH*100).toFixed(1)}"></div></div>
@@ -882,7 +884,7 @@ function renderScope(){
     <div class="big">${esc(String(c.big))}</div><div class="meta">${esc(c.meta)}</div></div>`).join('');
 
   // trophies
-  const tro=[...list.filter(g=>g.platinado),...(window.PLAT_EXTRAS||[]).filter(e=>all||String(yearOf(e))===String(scope)).map(e=>({...e,id:'x'+e.img,platinado:true,min:null,nota:null,extra:true}))].sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0);
+  const tro=[...games.filter(g=>g.platinado),...(window.PLAT_EXTRAS||[]).map(e=>({...e,id:'x'+e.img,platinado:true,min:null,nota:null,extra:true}))].sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0);
   document.getElementById('platTitle').textContent=`Vitrine de platinas · ${tro.length}`;
   document.getElementById('trophies').innerHTML= tro.length
     ? tro.map(g=>`<div class="trophy" title="${esc(g.name)}${g.extra?' · platinado na Steam':` · ${fmtHM(g.min)} · nota ${g.nota}`}">${capaTrofeu(g)}<span class="fita tfita" title="Platinado"></span><div class="tano">${yearOf(g)}</div></div>`).join('')
@@ -940,10 +942,16 @@ function ordenar(list){
     'crit-':num('crit',1), plat:txt('plat'), nome:txt('name'), platina:(a,b)=>(b.platinado-a.platinado)||novo(a,b)}[o]||novo;
   return [...list].sort(f);
 }
+let anoLista=null;
 function renderTable(list){
   ultimaLista=list;
+  const anoAtivo=anoLista??scope;
+  const anos=[...new Set(games.map(g=>String(g.date||'').slice(0,4)).filter(Boolean))].sort();
+  const la=document.getElementById('listaAnos');
+  if(la){la.innerHTML=[['all','Todos'],...anos.map(a=>[a,a])].map(([v,t])=>`<button class="tab" type="button" role="tab" data-ano="${v}" aria-selected="${String(anoAtivo)===v}">${t}</button>`).join('');}
+  const base=anoLista==null?list:(anoLista==='all'?games:games.filter(g=>String(g.date||'').startsWith(anoLista)));
   const q=semAcento(document.getElementById('busca').value.trim());
-  const tbl=ordenar(q?games.filter(g=>semAcento(g.name).includes(q)):list);
+  const tbl=ordenar(q?games.filter(g=>semAcento(g.name).includes(q)):base);
   document.getElementById('buscaInfo').textContent=q?`${tbl.length} ${tbl.length===1?'jogo':'jogos'}`:'';
   document.getElementById('tbody').innerHTML= tbl.length? tbl.map(g=>`
     <tr><td class="mono plt">${fmtDate(g.date)}</td>
@@ -1089,7 +1097,7 @@ $('btnImport').addEventListener('click',()=>$('fileImport').click());
 $('fileImport').addEventListener('change',e=>{if(e.target.files[0])importBackup(e.target.files[0]);e.target.value='';});
 $('btnReset').addEventListener('click',resetData);
 $('fName').addEventListener('keydown',e=>{if(e.key==='Enter')submitForm();});
-document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;scope=b.dataset.scope;renderTabs();renderScope();});
+document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;scope=b.dataset.scope;anoLista=null;renderTabs();renderScope();});
 document.getElementById('ordem').addEventListener('change',()=>renderTable(ultimaLista));
 /* busca: com o teclado do Android aberto, o campo sobe pro topo da tela e fica preso lá (sticky) */
 (()=>{const b=document.getElementById('busca');let t;
@@ -1423,6 +1431,10 @@ html.leitor .leitor-tag{margin-bottom:0}</style>
   }, true);
 })();
 </script>
+<script>
+document.addEventListener('click',e=>{const b=e.target.closest('#listaAnos [data-ano]');if(!b)return;anoLista=b.dataset.ano;renderTable(ultimaLista);});
+</script>
+<style>.lista-anos{margin:0 0 10px!important;flex-wrap:wrap}</style>
 <style>
   .abas-card .abas-bar{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
   .abas-card .abas-bar .tab{flex:1 1 auto}
