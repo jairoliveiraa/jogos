@@ -535,6 +535,9 @@ if (window.LEITOR) document.documentElement.classList.add('leitor');
     // platinas da Steam que não estão na tabela: aparecem SÓ na vitrine
     const ex = docs.find(x => x.id === 'platinas_extras');
     try { window.PLAT_EXTRAS = ex ? JSON.parse(ex.data.value) : []; } catch (e) { window.PLAT_EXTRAS = []; }
+    // jogos online: aparecem SÓ na aba "Jogos online" (sem ano, data ou horas)
+    const on = docs.find(x => x.id === 'jogos_online');
+    try { window.JOGOS_ONLINE = on ? JSON.parse(on.data.value) : []; } catch (e) { window.JOGOS_ONLINE = []; }
     const ss = docs.find(x => x.id === 'sessoes_pc'), sr = docs.find(x => x.id === 'sessoes_resumo');
     try { if (ss) window.SESSOES = JSON.parse(ss.data.value); if (sr) window.SESSOES_RESUMO = JSON.parse(sr.data.value); } catch (e) {}
     const cp = docs.find(x => x.id === 'capas');
@@ -1356,6 +1359,68 @@ html.leitor .leitor-tag{margin-bottom:0}</style>
     const d = document.createElement('tr'); d.className = 'det'; d.innerHTML = '<td colspan="6"><div class="detbox"></div></td>';
     tr.after(d); tr.classList.add('det-on'); montar(g, d.querySelector('.detbox'));
   });
+})();
+</script>
+<style>
+  section.modo-online > :not(.sec-head):not(#tabs):not(#onlinePane){display:none!important}
+  #onlinePane[hidden]{display:none!important}
+  #onlinePane .onl-cap{font-size:13px;color:var(--dim2);margin:8px 0 14px}
+  .onl-lista{border:1px solid var(--line);border-radius:var(--r);background:var(--surface);overflow:hidden}
+  .onl{display:flex;align-items:center;gap:11px;padding:11px 14px;border-bottom:1px solid var(--line)}
+  .onl:last-child{border-bottom:none}
+  .onl .ot{min-width:0;flex:1}
+  .onl .on{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .onl .od{font-size:12px;color:var(--dim);margin-top:4px;display:flex;flex-wrap:wrap;gap:2px 16px}
+  .onl .od b{font-family:var(--sf);font-weight:400;color:var(--text)}
+  .onl-vazio{color:var(--dim);font-size:14px}
+</style>
+<script id="jogos-online">
+(() => {
+  const tabs = document.getElementById('tabs'), sec = tabs.closest('section');
+  const pane = document.createElement('div'); pane.id = 'onlinePane'; pane.hidden = true;
+  tabs.after(pane);
+  let ligado = false, vivo = null;
+  // horas com ponto de milhar: 10.369:58
+  const hm = m => `${Math.floor(m / 60).toLocaleString('pt-BR')}:${String(m % 60).padStart(2, '0')}`;
+  const dia = t => t ? new Date(t * 1000).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit' }) : '—';
+  async function dados() {
+    const l = (window.JOGOS_ONLINE || []).map(g => ({ ...g }));
+    if (!location.hostname.endsWith('github.io')) {
+      try {
+        if (!vivo) { vivo = {}; ((await (await fetch('/api/jogos/steam', { cache: 'no-store' })).json()).jogos || []).forEach(x => vivo[String(x.appid)] = x); }
+        l.forEach(g => { const s = vivo[String(g.img)]; if (s) { g.min = s.min; if (s.ultima) g.ultima = s.ultima; } });
+      } catch (e) { vivo = null; }
+    }
+    return l.filter(g => (g.min || 0) >= 60).sort((a, b) => (b.min || 0) - (a.min || 0));
+  }
+  const card = g => `<div class="onl">${thumbHTML(g)}<div class="ot"><div class="on">${esc(g.name)}</div>`
+    + `<div class="od"><span>Última vez em <b>${dia(g.ultima)}</b></span><span>⏱ Horas jogadas <b>${hm(g.min || 0)}</b></span></div></div></div>`;
+  async function montar() {
+    const l = await dados();
+    if (!l.length) { pane.innerHTML = '<p class="onl-vazio">Nenhum jogo online na lista.</p>'; return; }
+    const tot = l.reduce((s, g) => s + (g.min || 0), 0);
+    pane.innerHTML = `<p class="onl-cap">${l.length} jogos online · ${Math.round(tot / 60).toLocaleString('pt-BR')}h jogadas · fora da lista e das estatísticas</p><div class="onl-lista">${l.map(card).join('')}</div>`;
+  }
+  const botao = () => {
+    if (tabs.querySelector('.tab-online')) return;
+    const b = document.createElement('button');
+    b.className = 'tab tab-online'; b.type = 'button'; b.setAttribute('role', 'tab');
+    b.setAttribute('aria-selected', String(ligado)); b.textContent = 'Jogos online';
+    if (ligado) tabs.querySelectorAll('.tab:not(.tab-online)').forEach(x => x.setAttribute('aria-selected', 'false'));
+    b.onclick = (e) => {
+      e.stopPropagation(); ligado = true;
+      tabs.querySelectorAll('.tab').forEach(x => x.setAttribute('aria-selected', String(x === b)));
+      sec.classList.add('modo-online'); pane.hidden = false; montar();
+    };
+    tabs.appendChild(b);
+  };
+  // os anos são redesenhados pela página: o botão volta sempre no fim
+  new MutationObserver(botao).observe(tabs, { childList: true });
+  botao();
+  tabs.addEventListener('click', e => {
+    if (!e.target.closest('.tab') || e.target.closest('.tab-online')) return;
+    ligado = false; sec.classList.remove('modo-online'); pane.hidden = true;
+  }, true);
 })();
 </script>
 <style>
