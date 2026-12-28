@@ -19,7 +19,7 @@ if (window.LEITOR) document.documentElement.classList.add('leitor');
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#171d25">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Meus Jogos">
+<meta property="og:site_name" content="Planilha de Jogos">
 <meta property="og:title" content="Jair de Oliveira · Database de jogos zerados">
 <meta property="og:description" content="113 jogos zerados · 36 platinas · 3.404 horas jogadas">
 <meta name="description" content="113 jogos zerados · 36 platinas · 3.404 horas jogadas">
@@ -30,7 +30,7 @@ if (window.LEITOR) document.documentElement.classList.add('leitor');
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="noindex,nofollow">
-<title>Meus Jogos · Diário</title>
+<title>Planilha de Jogos · Diário</title>
 <style>
   :root{
     --bg:#1e1e1e; --bg2:#161616; --surface:#282828; --surface2:#333333;
@@ -1171,7 +1171,7 @@ html.leitor .leitor-tag{margin-bottom:0}</style>
     try {
       const { url } = await (await fetch('/api/jogos/link', { cache: 'no-store' })).json();
       if (!url) { alert('O link público não está no ar agora (o servidor pode ter acabado de reiniciar). Tente de novo em 1 minuto.'); return; }
-      if (navigator.share) { try { await navigator.share({ title: 'Meus Jogos', text: 'Minha lista de jogos zerados', url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+      if (navigator.share) { try { await navigator.share({ title: 'Planilha de Jogos', text: 'Minha lista de jogos zerados', url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
       if (copiar(url)) alert('Link copiado!\n\n' + url + '\n\nQuem abrir só consegue VER a tabela — não edita nada.\nO link é fixo: continua abrindo mesmo com o servidor desligado.');
       else prompt('Copie o link (só leitura):', url);
     } catch (e) { alert('Não consegui falar com o servidor de casa.'); }
